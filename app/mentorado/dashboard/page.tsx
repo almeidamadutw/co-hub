@@ -134,18 +134,15 @@ export default function DashboardMentoradoPage() {
         setCarregando(true);
         setErro("");
 
-        const usuarioId = (usuarioAtual as User & { id?: string })?.id;
+        const usuarioId = usuarioAtual.id;
+        if (!usuarioId) throw new Error("Não foi possível identificar o usuário logado.");
 
-if (!usuarioId) {
-  throw new Error("Não foi possível identificar o usuário logado.");
-}
-
-const { data: perfilData, error: perfilError } = await supabase
-  .from("profiles")
-  .select("id, nome, email, codigo_inscricao")
-  .eq("id", usuarioId)
-  .eq("role", "mentorado")
-  .single();
+        const { data: perfilData, error: perfilError } = await supabase
+          .from("profiles")
+          .select("id, nome, email, codigo_inscricao")
+          .eq("id", usuarioId)
+          .eq("role", "mentorado")
+          .single();
 
         if (perfilError || !perfilData) {
           throw new Error(
@@ -159,67 +156,61 @@ const { data: perfilData, error: perfilError } = await supabase
 
         const mentoradoId = perfilEncontrado.id;
 
-        const { data: agendaData, error: agendaError } = await supabase
-          .from("agenda_eventos")
-          .select("id, titulo, tipo, data, horario, status, observacao")
-          .eq("mentorado_id", mentoradoId)
-          .order("data", { ascending: true })
-          .order("horario", { ascending: true });
+        const [agenda, catalogo, liberacoes, aulas, progresso, simulados, resultados, cobrancasData] =
+          await Promise.all([
+            supabase
+              .from("agenda_eventos")
+              .select("id, titulo, tipo, data, horario, status, observacao")
+              .eq("mentorado_id", mentoradoId)
+              .order("data", { ascending: true })
+              .order("horario", { ascending: true }),
+            supabase
+              .from("modulos")
+              .select("id, titulo, descricao, ordem, ativo")
+              .eq("ativo", true)
+              .order("ordem", { ascending: true }),
+            supabase
+              .from("modulo_liberacoes")
+              .select("modulo_id, status_liberacao, liberar_em"),
+            supabase
+              .from("aulas")
+              .select("id, modulo_id, titulo, ordem, ativo")
+              .eq("ativo", true)
+              .order("ordem", { ascending: true }),
+            supabase
+              .from("progresso_aulas")
+              .select("id, aula_id, mentorado_id, concluida")
+              .eq("mentorado_id", mentoradoId),
+            supabase
+              .from("simulados")
+              .select("id, titulo, ativo, mostrar_resultado")
+              .eq("ativo", true)
+              .eq("status", "publicado")
+              .order("created_at", { ascending: false }),
+            supabase
+              .from("simulado_tentativas")
+              .select("id, simulado_id, percentual, created_at")
+              .eq("mentorado_id", mentoradoId)
+              .in("status", ["enviado", "corrigido"])
+              .order("created_at", { ascending: false }),
+            listarMinhasCobrancasSeguras().catch(() => []),
+          ]);
 
-        if (agendaError) {
-          throw new Error(agendaError.message);
-        }
+        const falha = [agenda, catalogo, liberacoes, aulas, progresso].find((resposta) => resposta.error)?.error;
+        if (falha) throw new Error(falha.message);
 
-        setEventos((agendaData ?? []) as EventoAgenda[]);
-
-        const { data: modulosData, error: modulosError } = await supabase
-          .from("modulos")
-          .select("id, titulo, descricao, ordem, ativo")
-          .eq("ativo", true)
-          .order("ordem", { ascending: true });
-
-        if (modulosError) {
-          throw new Error(modulosError.message);
-        }
-
-        const { data: liberacoesData, error: liberacoesError } = await supabase
-          .from("modulo_liberacoes")
-          .select("modulo_id, status_liberacao, liberar_em");
-
-        if (liberacoesError) {
-          throw new Error(liberacoesError.message);
-        }
-
+        setEventos((agenda.data ?? []) as EventoAgenda[]);
         const modulosLiberados = idsModulosLiberados(
-          (liberacoesData ?? []) as ModuloLiberacaoGlobal[]
+          (liberacoes.data ?? []) as ModuloLiberacaoGlobal[]
         );
-        const modulosBanco = ((modulosData ?? []) as ModuloBanco[]).filter(
+        const modulosBanco = ((catalogo.data ?? []) as ModuloBanco[]).filter(
           (modulo) => modulosLiberados.has(modulo.id)
         );
 
-        const { data: aulasData, error: aulasError } = await supabase
-          .from("aulas")
-          .select("id, modulo_id, titulo, ordem, ativo")
-          .eq("ativo", true)
-          .order("ordem", { ascending: true });
-
-        if (aulasError) {
-          throw new Error(aulasError.message);
-        }
-
-        const { data: progressoData, error: progressoError } = await supabase
-          .from("progresso_aulas")
-          .select("id, aula_id, mentorado_id, concluida")
-          .eq("mentorado_id", mentoradoId);
-
-        if (progressoError) {
-          throw new Error(progressoError.message);
-        }
-
-        const aulasBanco = ((aulasData ?? []) as AulaBanco[]).filter((aula) =>
+        const aulasBanco = ((aulas.data ?? []) as AulaBanco[]).filter((aula) =>
           modulosLiberados.has(aula.modulo_id)
         );
-        const progressoBanco = (progressoData ?? []) as ProgressoAula[];
+        const progressoBanco = (progresso.data ?? []) as ProgressoAula[];
 
         const modulosTratados: ModuloMentorado[] = modulosBanco.map(
           (modulo) => {
@@ -263,53 +254,14 @@ const { data: perfilData, error: perfilError } = await supabase
 
         setModulos(modulosTratados);
 
-        const { data: simuladosData, error: simuladosError } = await supabase
-          .from("simulados")
-          .select("id, titulo, ativo, mostrar_resultado")
-          .eq("ativo", true)
-          .eq("status", "publicado")
-          .order("created_at", { ascending: false });
-
-        if (simuladosError) {
-          setSimulados([]);
-        } else {
-          setSimulados((simuladosData ?? []) as Simulado[]);
-        }
-
-        const { data: resultadosData, error: resultadosError } = await supabase
-          .from("simulado_tentativas")
-          .select("id, simulado_id, percentual, created_at")
-          .eq("mentorado_id", mentoradoId)
-          .in("status", ["enviado", "corrigido"])
-          .order("created_at", { ascending: false });
-
-        if (resultadosError) {
-          setResultados([]);
-        } else {
-          const simuladosComResultado = new Set(
-            ((simuladosData ?? []) as Simulado[])
-              .filter((simulado) => simulado.mostrar_resultado)
-              .map((simulado) => simulado.id)
-          );
-
-          setResultados(
-            ((resultadosData ?? []) as ResultadoSimulado[]).filter(
-              (resultado) =>
-                simuladosComResultado.has(resultado.simulado_id)
-            )
-          );
-        }
-
-        try {
-          const cobrancasData = await listarMinhasCobrancasSeguras();
-          setCobrancas(
-            aplicarStatusFinanceiroEfetivo(
-              cobrancasData as CobrancaFinanceira[]
-            )
-          );
-        } catch {
-          setCobrancas([]);
-        }
+        const simuladosDisponiveis = (simulados.error ? [] : simulados.data ?? []) as Simulado[];
+        setSimulados(simuladosDisponiveis);
+        const simuladosComResultado = new Set(
+          simuladosDisponiveis.filter((simulado) => simulado.mostrar_resultado).map((simulado) => simulado.id)
+        );
+        const tentativas = (resultados.error ? [] : resultados.data ?? []) as ResultadoSimulado[];
+        setResultados(tentativas.filter((resultado) => simuladosComResultado.has(resultado.simulado_id)));
+        setCobrancas(aplicarStatusFinanceiroEfetivo(cobrancasData as CobrancaFinanceira[]));
       } catch (error) {
         setErro(
           error instanceof Error
