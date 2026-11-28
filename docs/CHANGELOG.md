@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-11-28 — Carga inicial do painel do mentorado
+
+As oito leituras independentes começam após a verificação do perfil. A renderização usa as mesmas regras de agenda, liberação de módulos, exibição de resultados e cobrança.
+
 ## 2026-11-18 — Sistema visual interno e códigos de ativação em Usuários
 
 - Aplicado o design system executivo navy/prata nas páginas reais de mentor, mentorado e suporte, incluindo biblioteca compartilhada e telas financeiras, mantendo os dados e handlers.

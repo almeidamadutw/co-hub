@@ -28,3 +28,7 @@ docs/             # contratos e guias
 - Migração de banco deve entrar no mesmo commit da alteração de contrato de dados.
 - Separar conteúdo de aprendizagem, dados financeiros e tickets por permissões.
 - A estrutura das rotas é estável no código; publicação e habilitação de conteúdo dependem de dados da instância.
+
+## Carga inicial do painel do mentorado
+
+Depois de confirmar o perfil, o painel busca agenda, módulos, liberações, aulas, progresso, simulados, tentativas e cobranças em paralelo. Os filtros por mentorado, regras de liberação e políticas de acesso se aplicam a cada leitura. A exibição das tentativas depende da configuração de cada simulado.

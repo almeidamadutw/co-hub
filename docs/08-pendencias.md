@@ -2,6 +2,7 @@
 
 | Tema | Estado da documentação | Ação |
 | --- | --- | --- |
+| Abertura do painel do mentorado | Leituras independentes iniciadas em paralelo | Medir a abertura no navegador com sessão autenticada e conferir os blocos do painel. |
 | Inventário integral de tabelas e políticas RLS | Parcial, migrações disponíveis | Gerar catálogo de dados e permissões por tabela antes de mudanças sensíveis |
 | Homologação de cada rota por perfil | Não executada nesta revisão | Validar com contas de teste no ambiente |
 | Fluxo real de upload Cloudflare Stream | Código de integração presente | Confirmar credenciais, permissões, quotas e tratamento de erros |
