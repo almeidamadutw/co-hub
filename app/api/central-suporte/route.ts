@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
     const ticket = projectTicket(row, access.role);
     const [events, messages] = await Promise.all([
       access.role === "requester" ? Promise.resolve({ data: [], error: null }) :
-        admin.from("central_suporte_events").select(eventFields).eq("ticket_id", ticketId).order("created_at").order("id"),
+        admin.from("central_suporte_events").select(eventFields).eq("ticket_id", ticketId).order("event_sequence"),
       admin.from("suporte_ticket_mensagens").select(messageFields).eq("ticket_id", ticketId).order("created_at").order("id"),
     ]);
     if (events.error || messages.error) return failure("Não foi possível carregar o histórico.", 503);

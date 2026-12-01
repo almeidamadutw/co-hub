@@ -106,8 +106,11 @@ create table if not exists public.central_suporte_events (
   created_at timestamptz not null default clock_timestamp()
 );
 
-create index if not exists central_suporte_events_ticket_time
-  on public.central_suporte_events (ticket_id, created_at, id);
+alter table public.central_suporte_events
+  add column if not exists event_sequence bigint generated always as identity;
+
+create index if not exists central_suporte_events_ticket_sequence
+  on public.central_suporte_events (ticket_id, event_sequence);
 
 insert into public.central_suporte_events (ticket_id, action, actor_id, actor_name, created_at)
 select ticket.id, 'created', case when ticket.identidade_verificada then ticket.usuario_id end,
