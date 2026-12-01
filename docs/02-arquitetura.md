@@ -12,7 +12,8 @@
 app/
   mentor/         # painel e gestão da mentoria
   mentorado/      # área de estudo e progresso
-  suporte/        # administração e tickets
+  suporte/        # administração interna
+  central-suporte/ # abertura, triagem, acessos e decisões de tickets
   api/            # backend de módulos, usuários, tickets, biblioteca etc.
   login/          # autenticação
   esqueci-senha/  # recuperação
@@ -32,3 +33,9 @@ docs/             # contratos e guias
 ## Carga inicial do painel do mentorado
 
 Depois de confirmar o perfil, o painel busca agenda, módulos, liberações, aulas, progresso, simulados, tentativas e cobranças em paralelo. Os filtros por mentorado, regras de liberação e políticas de acesso se aplicam a cada leitura. A exibição das tentativas depende da configuração de cada simulado.
+
+## Central de Suporte do CEO Club One
+
+A página `/central-suporte` reúne solicitações da Mentoria, do CC-ONE e dos sistemas da clínica. Cada sistema de origem aponta para a Central e pode informar o sistema, a unidade e a categoria na URL. A Central valida os valores aceitos no servidor.
+
+A página consulta a API da própria aplicação para obter tickets, histórico, conversas e notificações. O banco registra as transições e as notificações na mesma operação. O processamento do WhatsApp lê uma fila persistente e roda no servidor. Os comprovantes são imagens em armazenamento privado ou relatos escritos vinculados ao ticket.

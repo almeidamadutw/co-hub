@@ -476,7 +476,7 @@ equipe.
 
                 <button
                   type="button"
-                  onClick={() => router.push("/mentorado/suporte")}
+                  onClick={() => router.push("/central-suporte")}
                   className="w-full rounded-2xl bg-[#08163F] px-4 py-3 text-sm font-black text-white transition hover:brightness-110"
                 >
                   Falar sobre pagamento ou comprovante →

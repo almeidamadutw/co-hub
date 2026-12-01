@@ -451,7 +451,7 @@ export default function SuportePage() {
               <div className="flex flex-wrap gap-2">
                 <AcaoRapida
                   label="Abrir chamados"
-                  onClick={() => router.push("/suporte/tickets")}
+                  onClick={() => router.push("/central-suporte")}
                 />
                 <AcaoRapida
                   label="Resetar senha"
@@ -533,7 +533,7 @@ export default function SuportePage() {
 
                 <button
                   type="button"
-                  onClick={() => router.push("/suporte/tickets")}
+                  onClick={() => router.push("/central-suporte")}
                   className="rounded-xl bg-[#eef2ff] px-4 py-2 text-xs font-black text-[#12317C] transition hover:bg-[#e0e7ff]"
                 >
                   Ver fila completa →
@@ -563,7 +563,7 @@ export default function SuportePage() {
                       key={ticket.id}
                       type="button"
                       onClick={() =>
-                        router.push(`/suporte/tickets?ticket=${ticket.id}`)
+                        router.push(`/central-suporte?ticket=${ticket.id}`)
                       }
                       className="flex w-full flex-col gap-3 p-4 text-left transition hover:bg-[#f9fafb] sm:flex-row sm:items-center sm:justify-between sm:p-5"
                     >

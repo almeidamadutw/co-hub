@@ -1,5 +1,11 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-01 — Central de Suporte do CEO Club One
+
+- Criada a fila de tickets da Mentoria e dos sistemas da clínica, com aba Acessos e filtros por sistema, unidade, categoria, etapa, prioridade e situação da identidade.
+- Adicionadas a decisão pelo suporte, a aprovação encaminhada à Dra. Luciana, a exigência de comprovante na conclusão e o histórico de movimentação.
+- Preparados avisos no navegador e processamento do WhatsApp com links para os chamados. Os pedidos de recuperação entram na Central, e a emissão avulsa exige um chamado da Mentoria aprovado, em execução e vinculado à conta. Ativação e homologação do envio dependem da configuração do ambiente.
+
 ## 2026-11-28 — Carga inicial do painel do mentorado
 
 As oito leituras independentes começam após a verificação do perfil. A renderização usa as mesmas regras de agenda, liberação de módulos, exibição de resultados e cobrança.

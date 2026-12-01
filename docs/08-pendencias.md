@@ -36,3 +36,13 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 - Implementado em branch de revisão: classes de design system em todos os painéis e Biblioteca; nova central de emissão e cópia de códigos dentro de **Suporte → Usuários**.
 - Pendente: homologação visual em dispositivos reais, verificação das áreas que possuam layouts próprios e testes funcionais autenticados da emissão, expiração, cópia e consumo de OTP.
 - A marca prateada oficial foi enviada em PNG com fundo preto; a substituição do símbolo provisório ainda depende de disponibilizar uma versão transparente incorporável ao repositório, preservando o traço oficial.
+
+## Central de Suporte do CEO Club One
+
+| Tema | Estado | Ação |
+| --- | --- | --- |
+| Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
+| Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
+| WhatsApp | Processador e fila implementados | Confirmar remetente, dois destinatários, modelos aprovados e agendamento. Homologar com números de teste. |
+| Links dos sistemas de origem | Dependem da publicação coordenada dos projetos | Validar o destino da Central em cada sistema e preservar os históricos durante a transição. |
+| Notificação do navegador | Depende da permissão do navegador | Verificar o contador e a notificação com duas abas e com a permissão recusada. |

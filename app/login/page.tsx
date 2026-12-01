@@ -35,6 +35,15 @@ function redirecionarPorRole(
   role: UserRole,
   router: ReturnType<typeof useRouter>
 ) {
+  const requested = new URLSearchParams(window.location.search).get("retorno");
+  if (requested) {
+    const url = URL.parse(requested, window.location.origin);
+    if (url && url.origin === window.location.origin && url.pathname === "/central-suporte") {
+      router.replace(url.pathname + url.search);
+      return;
+    }
+  }
+
   if (role === "mentor") {
     router.replace("/mentor/dashboard");
     return;
@@ -92,6 +101,7 @@ export default function LoginPage() {
       }
     }
 
+    if (new URLSearchParams(window.location.search).has("retorno")) setFormularioAberto(true);
     void restaurarSessao();
 
     return () => {

@@ -27,11 +27,16 @@
 3. Acompanhar simulados em `/mentor/simulados`.
 4. Registrar providências conforme interface, sem alterar dados fora das permissões.
 
-## Suporte: atendimento
-1. Abrir `/suporte/tickets` ou `/suporte/usuarios`.
-2. Identificar ticket, perfil e situação.
-3. Aplicar ação autorizada e verificar logs.
-4. Confirmar solução com o usuário e encerrar a solicitação.
+## Suporte e aprovações
+
+1. Abra **Suporte** no CC-ONE ou no sistema de origem. Preencha o chamado e guarde o protocolo. Com a conta da Mentoria, a aba de chamados permite acompanhar as próprias solicitações.
+2. Entre com a conta de suporte, abra o chamado na fila e verifique a origem, o contexto e a identidade. Para localizar pedidos de senha, código ou ativação, abra **Acessos** e filtre por sistema e unidade.
+3. Selecione **Aprovar** ou **Negar** quando a decisão couber ao suporte. Para decisão da Dra. Luciana, selecione **Enviar à Dra. Luciana**. Com o WhatsApp habilitado, o sistema envia o link para a conta dela.
+4. A Dra. Luciana abre o ticket com o próprio login e registra a decisão. Para negar, ela inclui o motivo. O suporte vê a decisão na fila e recebe o aviso do WhatsApp quando o canal estiver configurado.
+5. Com o chamado aprovado, selecione **Iniciar execução** e faça a mudança no sistema correspondente. Para emitir um código da Mentoria em um ticket de acesso, confira a identidade do solicitante e selecione **Abrir emissão de código** no ticket em execução. Depois selecione **Registrar execução** e escreva o que foi feito ou anexe um print PNG, JPG ou WebP de até 3 MB. Oculte senhas, códigos e dados de pacientes antes de salvar.
+6. Selecione **Salvar e concluir**. O histórico guarda a decisão e a execução. Use **Abrir print** para consultar a imagem com uma conta autorizada.
+
+Ative os avisos do navegador na Central se quiser receber uma notificação do sistema enquanto a aba estiver aberta. A fila e o indicador de avisos ficam disponíveis no próprio painel.
 
 
 ## Navegação nos painéis

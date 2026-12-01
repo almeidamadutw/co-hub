@@ -168,14 +168,6 @@ function formatarStatus(status: string | null) {
   return "Sem status";
 }
 
-function necessitaCodigoDeAtivacao(perfil: Perfil) {
-  return !perfil.last_sign_in_at || Boolean(perfil.precisa_trocar_senha);
-}
-
-function podeGerarCodigo(perfil: Perfil) {
-  return normalizar(perfil.status) === "ativo" && Boolean(perfil.email);
-}
-
 type CodigoAcessoGerado = {
   perfilId: string;
   nome: string;
@@ -279,7 +271,6 @@ export default function SuporteUsuariosPage() {
   const [erro, setErro] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [avisoAuth, setAvisoAuth] = useState("");
-  const [gerandoCodigoId, setGerandoCodigoId] = useState<string | null>(null);
   const [codigoAcessoGerado, setCodigoAcessoGerado] = useState<CodigoAcessoGerado | null>(null);
   const [codigoCopiado, setCodigoCopiado] = useState(false);
 
@@ -764,7 +755,7 @@ export default function SuporteUsuariosPage() {
         });
         setMensagem("Conta criada. O código de ativação foi gerado e aparece em uma janela de uso único.");
       } else {
-        setMensagem("Conta criada. Para gerar o código de ativação, coloque a conta como Ativo e use Gerar código na lista de usuários.");
+        setMensagem("Conta criada. Para uma nova emissão, ative a conta e acompanhe a solicitação na aba Acessos da Central de Suporte.");
       }
       setNovoUsuario(novoUsuarioInicial);
       setMostrarNovoUsuario(false);
@@ -998,53 +989,6 @@ export default function SuporteUsuariosPage() {
     );
   }
 
-  async function gerarCodigoParaUsuario(perfil: Perfil) {
-    setErro("");
-    setMensagem("");
-    setCodigoCopiado(false);
-    setCodigoAcessoGerado(null);
-
-    if (!podeGerarCodigo(perfil)) {
-      setErro("Para gerar o código, o usuário precisa ter login e estar com status Ativo. Salve a alteração antes de continuar.");
-      return;
-    }
-
-    const finalidade = necessitaCodigoDeAtivacao(perfil) ? "ativacao" : "troca";
-    const login = loginVisivel(perfil.email);
-    const confirmado = window.confirm(
-      `Gerar código de ${finalidade === "ativacao" ? "ativação" : "troca de senha"} para ${perfil.nome || login}? O código anterior, se houver, poderá deixar de funcionar.`
-    );
-    if (!confirmado) return;
-
-    setGerandoCodigoId(perfil.id);
-    try {
-      const headers = await obterCabecalhoAutorizacao();
-      const resposta = await fetch("/api/auth/recuperar-senha/suporte", {
-        method: "POST",
-        cache: "no-store",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ profileId: perfil.id }),
-      });
-      const payload = await resposta.json().catch(() => null);
-      if (!resposta.ok || !payload?.ok || typeof payload.codigo !== "string" || !/^\d{6,10}$/.test(payload.codigo)) {
-        throw new Error(payload?.error || "Não foi possível emitir o código.");
-      }
-
-      setCodigoAcessoGerado({
-        perfilId: perfil.id,
-        nome: perfil.nome || "Usuário",
-        login,
-        codigo: payload.codigo,
-        finalidade,
-      });
-      await carregarUsuarios();
-    } catch (error) {
-      setErro(error instanceof Error ? error.message : "Não foi possível gerar o código de acesso.");
-    } finally {
-      setGerandoCodigoId(null);
-    }
-  }
-
   async function copiarCodigoGerado() {
     if (!codigoAcessoGerado) return;
     try {
@@ -1055,9 +999,9 @@ export default function SuporteUsuariosPage() {
     }
   }
 
-  function abrirResetSenha(perfil: Perfil) {
+  function abrirPedidosDeAcesso(perfil: Perfil) {
     router.push(
-      `/suporte/reset-senha?busca=${encodeURIComponent(
+      `/central-suporte?aba=acessos&usuario=${encodeURIComponent(
         perfil.email || perfil.nome || ""
       )}`
     );
@@ -1527,19 +1471,10 @@ export default function SuporteUsuariosPage() {
                       </button>
                       <button
                         type="button"
-                        disabled={gerandoCodigoId !== null || !podeGerarCodigo(perfil)}
-                        onClick={() => void gerarCodigoParaUsuario(perfil)}
-                        title={podeGerarCodigo(perfil) ? "Gerar código de uso único" : "Ative a conta e confirme o login para gerar um código"}
-                        className="rounded-xl border border-[#c2d1e5] bg-[#e7eef8] px-3 py-2.5 text-xs font-bold text-[#173252] transition hover:bg-[#d6e4f4] disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {gerandoCodigoId === perfil.id ? "Gerando..." : necessitaCodigoDeAtivacao(perfil) ? "Gerar código de ativação" : "Gerar código"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => abrirResetSenha(perfil)}
+                        onClick={() => abrirPedidosDeAcesso(perfil)}
                         className="rounded-xl bg-[#eef2ff] px-3 py-2.5 text-xs font-black text-[#12317C] transition hover:bg-[#e0e7ff]"
                       >
-                        Central de senhas
+                        Pedidos de acesso
                       </button>
                       {whatsapp && (
                         <a
@@ -1887,19 +1822,10 @@ export default function SuporteUsuariosPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={gerandoCodigoId !== null || !podeGerarCodigo(perfilSelecionado)}
-                    onClick={() => void gerarCodigoParaUsuario(perfilSelecionado)}
-                    className="rounded-xl bg-[#e5edf8] px-4 py-2.5 text-xs font-bold text-[#163354] disabled:cursor-not-allowed disabled:opacity-50"
-                    title={!podeGerarCodigo(perfilSelecionado) ? "Salve o status Ativo e informe o login" : undefined}
-                  >
-                    {gerandoCodigoId === perfilSelecionado.id ? "Gerando código..." : necessitaCodigoDeAtivacao(perfilSelecionado) ? "Gerar código de ativação" : "Gerar código de troca"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => abrirResetSenha(perfilSelecionado)}
+                    onClick={() => abrirPedidosDeAcesso(perfilSelecionado)}
                     className="rounded-xl bg-[#eef2ff] px-4 py-2.5 text-xs font-black text-[#12317C]"
                   >
-                    Central de senhas
+                    Pedidos de acesso
                   </button>
                   <button
                     type="button"

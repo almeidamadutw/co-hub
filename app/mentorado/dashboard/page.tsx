@@ -396,7 +396,7 @@ export default function DashboardMentoradoPage() {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
-              onClick={() => router.push("/mentorado/suporte")}
+              onClick={() => router.push("/central-suporte")}
               className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-sm"
             >
               Suporte
@@ -442,7 +442,7 @@ export default function DashboardMentoradoPage() {
               </div>
 
               <button
-                onClick={() => router.push("/mentorado/suporte")}
+                onClick={() => router.push("/central-suporte")}
                 className="w-full rounded-2xl bg-[#08163F] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:brightness-110 sm:w-auto"
               >
                 Falar com suporte →

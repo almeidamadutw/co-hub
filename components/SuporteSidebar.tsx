@@ -14,7 +14,7 @@ const menusSuporte = [
   { label: "Usuários", href: "/suporte/usuarios" },
   { label: "Biblioteca", href: "/suporte/biblioteca" },
   { label: "Financeiro", href: "/suporte/financeiro" },
-  { label: "Tickets", href: "/suporte/tickets" },
+  { label: "Tickets", href: "/central-suporte" },
   { label: "Reset de senha", href: "/suporte/reset-senha" },
   { label: "Logs", href: "/suporte/logs" },
   { label: "Minha conta", href: "/suporte/conta" },
