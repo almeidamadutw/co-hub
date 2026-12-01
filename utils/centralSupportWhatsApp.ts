@@ -2,14 +2,11 @@ import "server-only";
 import { after } from "next/server";
 import { criarClienteAdmin } from "@/utils/apiAuth";
 
-type TipoAviso = "new_ticket" | "approval_requested" | "approval_decided";
-type Destinatario = "suporte" | "dra";
-
 type AvisoPendente = {
   id: string;
   ticket_id: string;
-  kind: TipoAviso;
-  recipient: Destinatario;
+  kind: string;
+  recipient: string;
   attempt_count: number;
   lease_token: string;
 };
@@ -17,8 +14,8 @@ type AvisoPendente = {
 type Configuracao = {
   endpoint: string;
   token: string;
-  telefones: Record<Destinatario, string>;
-  modelos: Record<TipoAviso, string>;
+  telefoneSuporte: string;
+  modeloNovo: string;
 };
 
 type RespostaMeta = {
@@ -43,10 +40,7 @@ function obterConfiguracao(): Configuracao {
   const idRemetente = process.env.CENTRAL_SUPPORT_WHATSAPP_PHONE_ID?.trim();
   const versao = process.env.CENTRAL_SUPPORT_WHATSAPP_GRAPH_VERSION?.trim() || "v25.0";
   const telefoneSuporte = process.env.CENTRAL_SUPPORT_WHATSAPP_SUPPORT_TO?.trim();
-  const telefoneDra = process.env.CENTRAL_SUPPORT_WHATSAPP_APPROVER_TO?.trim();
   const modeloNovo = process.env.CENTRAL_SUPPORT_WHATSAPP_NEW_TEMPLATE?.trim();
-  const modeloAprovacao = process.env.CENTRAL_SUPPORT_WHATSAPP_APPROVAL_TEMPLATE?.trim();
-  const modeloDecisao = process.env.CENTRAL_SUPPORT_WHATSAPP_DECISION_TEMPLATE?.trim();
   const telefoneValido = /^[1-9]\d{7,14}$/;
   const modeloValido = /^[a-z0-9_]{1,512}$/;
 
@@ -55,10 +49,7 @@ function obterConfiguracao(): Configuracao {
     !idRemetente || !/^\d+$/.test(idRemetente) ||
     !/^v\d+\.\d+$/.test(versao) ||
     !telefoneSuporte || !telefoneValido.test(telefoneSuporte) ||
-    !telefoneDra || !telefoneValido.test(telefoneDra) ||
-    !modeloNovo || !modeloValido.test(modeloNovo) ||
-    !modeloAprovacao || !modeloValido.test(modeloAprovacao) ||
-    !modeloDecisao || !modeloValido.test(modeloDecisao)
+    !modeloNovo || !modeloValido.test(modeloNovo)
   ) {
     throw new Error("Configuração do WhatsApp da Central de Suporte incompleta.");
   }
@@ -66,12 +57,8 @@ function obterConfiguracao(): Configuracao {
   return {
     endpoint: `https://graph.facebook.com/${versao}/${idRemetente}/messages`,
     token,
-    telefones: { suporte: telefoneSuporte, dra: telefoneDra },
-    modelos: {
-      new_ticket: modeloNovo,
-      approval_requested: modeloAprovacao,
-      approval_decided: modeloDecisao,
-    },
+    telefoneSuporte,
+    modeloNovo,
   };
 }
 
@@ -92,6 +79,10 @@ async function enviarAviso(
   config: Configuracao,
   aviso: AvisoPendente,
 ): Promise<ResultadoEnvio> {
+  if (aviso.kind !== "new_ticket" || aviso.recipient !== "suporte") {
+    return { aceito: false, erro: "Evento sem envio pelo WhatsApp.", repetirEm: null };
+  }
+
   let resposta: Response;
   try {
     resposta = await fetch(config.endpoint, {
@@ -103,10 +94,10 @@ async function enviarAviso(
       body: JSON.stringify({
         messaging_product: "whatsapp",
         recipient_type: "individual",
-        to: config.telefones[aviso.recipient],
+        to: config.telefoneSuporte,
         type: "template",
         template: {
-          name: config.modelos[aviso.kind],
+          name: config.modeloNovo,
           language: { code: "pt_BR" },
           components: [{
             type: "button",

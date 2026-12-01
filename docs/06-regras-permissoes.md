@@ -22,9 +22,9 @@ Perfis identificados: `mentor`, `mentorado`, `financeiro`, `suporte`. A gestão 
 
 ## Central de Suporte e aprovações
 
-- O suporte autenticado com perfil `suporte` opera a fila e registra a execução. A conta da Dra. Luciana, vinculada por UUID a `central_suporte_approvers`, decide os tickets encaminhados a ela. A decisão precisa ser confirmada na conta autenticada, inclusive quando a pessoa abre o chamado pelo WhatsApp.
+- O suporte autenticado com perfil `suporte` opera a fila e registra a execução. A conta da Dra. Luciana, vinculada por UUID a `central_suporte_approvers`, decide os tickets encaminhados a ela. A decisão precisa ser confirmada na conta autenticada, inclusive quando a pessoa abre o link compartilhado do chamado.
 - Pedidos encaminhados ficam reservados à decisão da aprovadora. Para concluir uma execução, o suporte precisa de aprovação registrada, etapa **Em execução** e um relato ou uma imagem.
 - A Central restringe a leitura aos participantes autorizados. Solicitantes autenticados acompanham os próprios chamados. O formulário externo entrega um protocolo e identifica o pedido como **Identidade a confirmar**.
-- Comprovantes ficam disponíveis apenas pela API autenticada. A URL enviada por WhatsApp leva ao ticket e exige o login apropriado. O aviso utiliza texto genérico e o identificador do ticket.
+- Comprovantes ficam disponíveis apenas pela API autenticada. A URL do aviso de novo chamado no WhatsApp do suporte leva ao ticket e exige o login apropriado. O aviso utiliza texto genérico e o identificador do ticket.
 - Ao atender senha, código ou alteração de acesso, confirme a identidade por canal conhecido. Cadastre no histórico o que foi feito. Guarde códigos, credenciais e dados de pacientes fora dos tickets e comprovantes.
 - A emissão de código vinculada a um ticket da Mentoria exige a etapa **Em execução**, conta de destino elegível e confirmação da identidade. A Central registra a confirmação e a emissão no histórico. Entregue o código diretamente à pessoa identificada.

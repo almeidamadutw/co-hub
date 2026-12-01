@@ -244,6 +244,7 @@
   cursor: default;
 }
 
+.share,
 .form {
   display: grid;
   justify-items: start;
@@ -251,14 +252,17 @@
   width: 100%;
 }
 
+.share,
 .form :is(label, small) {
   font-size: .875rem;
 }
 
+.share,
 .form label {
   font-weight: 700;
 }
 
+.share input,
 .form textarea,
 .form input {
   width: 100%;

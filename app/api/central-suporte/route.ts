@@ -291,6 +291,5 @@ export async function POST(req: NextRequest) {
     }
     return readableMutationError(error, action);
   }
-  agendarEnvioWhatsAppSuporte();
   return success({ id: data });
 }

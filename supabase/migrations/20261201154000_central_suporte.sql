@@ -139,8 +139,8 @@ create index if not exists central_suporte_notifications_unread
 create table if not exists public.support_whatsapp_jobs (
   id uuid primary key default gen_random_uuid(),
   ticket_id uuid not null references public.suporte_tickets (id) on delete cascade,
-  kind text not null check (kind in ('new_ticket', 'approval_requested', 'approval_decided')),
-  recipient text not null check (recipient in ('suporte', 'dra')),
+  kind text not null check (kind = 'new_ticket'),
+  recipient text not null check (recipient = 'suporte'),
   status text not null default 'pending' check (status in ('pending', 'sending', 'sent', 'failed', 'skipped')),
   attempt_count integer not null default 0 check (attempt_count between 0 and 5),
   next_attempt_at timestamptz not null default clock_timestamp(),
@@ -291,9 +291,11 @@ begin
     on conflict do nothing;
   end if;
 
-  insert into public.support_whatsapp_jobs (ticket_id, kind, recipient)
-  values (p_ticket_id, p_kind, case when p_kind = 'approval_requested' then 'dra' else 'suporte' end)
-  on conflict do nothing;
+  if p_kind = 'new_ticket' then
+    insert into public.support_whatsapp_jobs (ticket_id, kind, recipient)
+    values (p_ticket_id, 'new_ticket', 'suporte')
+    on conflict do nothing;
+  end if;
 end;
 $$;
 
@@ -624,9 +626,6 @@ begin
   if p_action = 'forward' then
     perform private.central_suporte_notify(p_ticket_id, 'approval_requested', v_approver_id);
   elsif v_ticket.etapa = 'aguardando_dra' and p_action in ('approve', 'deny') then
-    update public.support_whatsapp_jobs
-    set status = 'skipped', updated_at = v_now
-    where ticket_id = p_ticket_id and kind = 'approval_requested' and status = 'pending';
     perform private.central_suporte_notify(
       p_ticket_id, 'approval_decided',
       case when public.central_suporte_role(v_ticket.encaminhado_por_id) = 'support' then v_ticket.encaminhado_por_id end
@@ -657,7 +656,7 @@ begin
   return query
   with fila as (
     select item.id from public.support_whatsapp_jobs as item
-    where item.attempt_count < 5 and (
+    where item.kind = 'new_ticket' and item.recipient = 'suporte' and item.attempt_count < 5 and (
       (item.status = 'pending' and item.next_attempt_at <= now())
       or (item.status = 'sending' and item.lease_expires_at <= now())
     )

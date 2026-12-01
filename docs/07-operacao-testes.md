@@ -55,7 +55,7 @@ Confirmar build, migrações, variáveis e estado do deploy no provedor real. N�
 3. Abra chamados com e sem sessão. Confirme o protocolo, o limite de frequência do formulário externo, a fila, os filtros de Acessos e o reaproveitamento de uma tentativa reenviada.
 4. Teste a aprovação pelo suporte, o encaminhamento, a aprovação e a negativa pela Dra. Luciana e as recusas por etapa e perfil. Inicie a execução após aprovar. Valide o bloqueio de conclusão sem comprovante e as conclusões com texto e com imagem.
 5. Verifique a conversa, as notificações no painel, o aviso nativo com a Central em outra aba e a preservação de tickets anteriores da Mentoria. Publique os atalhos do CEO Club One e dos sistemas de origem depois de verificar a Central no domínio da Mentoria. No AVERA, preserve o arquivo restrito para o chamado em aberto e aplique a retirada da abertura legada somente após confirmar os redirecionamentos.
-6. Configure os modelos, números e reprocessamento conforme o [guia de WhatsApp](central-suporte-whatsapp.md). Use números de homologação para confirmar a sequência de avisos e a entrada pelo link.
+6. Configure o remetente, o número do suporte, o modelo e o reprocessamento conforme o [guia de WhatsApp](central-suporte-whatsapp.md). Use um número de homologação para confirmar que o WhatsApp recebe apenas a entrada de novos chamados e que o link abre a Central.
 
 Se os avisos do WhatsApp precisarem ser pausados, desative a configuração de envio no servidor. Antes de reativar, revise os registros pendentes. Em rollback de interface, preserve os tickets, o histórico e os comprovantes no banco.
 

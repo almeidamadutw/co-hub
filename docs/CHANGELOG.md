@@ -4,7 +4,7 @@
 
 - Criada a fila de tickets da Mentoria e dos sistemas da clínica, com aba Acessos e filtros por sistema, unidade, categoria, etapa, prioridade e situação da identidade.
 - Adicionadas a decisão pelo suporte, a aprovação encaminhada à Dra. Luciana, a exigência de comprovante na conclusão e o histórico de movimentação.
-- Preparados avisos no navegador e processamento do WhatsApp com links para os chamados. Os pedidos de recuperação entram na Central, e a emissão avulsa exige um chamado da Mentoria aprovado, em execução e vinculado à conta. Ativação e homologação do envio dependem da configuração do ambiente.
+- Preparados avisos no navegador e processamento do WhatsApp para avisar o número do suporte sempre que chega um novo chamado. Aprovações e decisões aparecem na Central, com link copiável para a Dra. Luciana. Os pedidos de recuperação entram na Central, e a emissão avulsa exige um chamado da Mentoria aprovado, em execução e vinculado à conta. Ativação e homologação do envio dependem da configuração do ambiente.
 
 ## 2026-11-28 — Carga inicial do painel do mentorado
 

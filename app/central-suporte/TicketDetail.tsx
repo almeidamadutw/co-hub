@@ -80,6 +80,8 @@ function ConteudoTicket({
   const [resposta, setResposta] = useState("");
   const [pendente, setPendente] = useState(false);
   const [erro, setErro] = useState("");
+  const [linkParaCopiar, setLinkParaCopiar] = useState("");
+  const [linkCopiado, setLinkCopiado] = useState(false);
   const arquivoInput = useRef<HTMLInputElement>(null);
   const emCurso = useRef(false);
 
@@ -98,6 +100,19 @@ function ConteudoTicket({
   const categoriaLabel = categoria ? centralCategories[categoria] : nomeCategoriaTicket(ticket.categoria);
   const podeAbrirEmissao = podeConcluir && ticket.sistema === "mentoria" &&
     categoria && categoriasCodigo.has(categoria);
+
+  async function copiarLinkAprovacao() {
+    const link = new URL("/central-suporte", window.location.origin);
+    link.searchParams.set("ticket", ticket.id);
+    try {
+      await navigator.clipboard.writeText(link.href);
+      setLinkCopiado(true);
+      setLinkParaCopiar("");
+    } catch {
+      setLinkCopiado(false);
+      setLinkParaCopiar(link.href);
+    }
+  }
 
   async function executar(operacao: () => Promise<void>, aoConcluir?: () => void) {
     if (emCurso.current) return;
@@ -217,7 +232,18 @@ function ConteudoTicket({
           <section className={styles.section} aria-labelledby={`${detalheId}-acao`}>
             <h3 id={`${detalheId}-acao`}>Próxima ação</h3>
             {aguardaDra && (
-              <p className={styles.note}>O ticket está na fila de aprovação da Dra. Luciana. A decisão fica registrada aqui.</p>
+              <>
+                <p className={styles.note}>O ticket está na fila de aprovação da Dra. Luciana. A decisão fica registrada aqui.</p>
+                <div className={styles.actions}>
+                  <button type="button" className={styles.secondary} onClick={() => void copiarLinkAprovacao()}>
+                    Copiar link de aprovação
+                  </button>
+                  {linkCopiado && <p role="status" className={styles.note}>Link copiado.</p>}
+                </div>
+                {linkParaCopiar && <label className={styles.share}>Link de aprovação
+                  <input readOnly value={linkParaCopiar} onFocus={(event) => event.currentTarget.select()} />
+                </label>}
+              </>
             )}
             {formulario === null && (podeDecidir || podeIniciar || podeConcluir) && (
               <div className={styles.actions}>
@@ -238,7 +264,7 @@ function ConteudoTicket({
                         disabled={pendente || !approverConfigured}
                         onClick={() => void executar(() => onAction("forward"))}
                       >
-                        Enviar à Dra. Luciana
+                        Encaminhar à Dra. Luciana
                       </button>
                     )}
                     {suporte && ticket.etapa === "novo" && (

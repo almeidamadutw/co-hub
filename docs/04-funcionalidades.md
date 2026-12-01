@@ -60,7 +60,7 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 | Perfil | O que pode fazer |
 | --- | --- |
 | Solicitante | Abrir um chamado e acompanhar os próprios tickets e conversas ao entrar com a conta da Mentoria. O formulário externo gera um protocolo para quem ainda não tem acesso. |
-| Suporte | Consultar a fila e a aba Acessos, fazer triagem, decidir na Central ou encaminhar à Dra. Luciana, acompanhar a decisão, executar a mudança e registrar comprovante. |
+| Suporte | Consultar a fila e a aba Acessos, fazer triagem, decidir na Central ou encaminhar à Dra. Luciana, copiar o link de aprovação e acompanhar a decisão, executar a mudança e registrar comprovante. |
 | Dra. Luciana | Abrir os chamados que chegaram para sua decisão, aprovar ou negar e registrar o motivo da negativa. |
 
 A aba **Acessos** reúne pedidos de novo acesso, ativação, desativação, alteração de senha, emissão de código e mudança de perfil ou unidade. Filtros por sistema, unidade, etapa, tipo de pedido, prioridade e identidade ajudam a localizar a solicitação. A Central mantém a conversa, a etapa atual, o autor das movimentações, as datas e o histórico de aprovação e execução. A equipe autorizada pode consultar o comprovante.

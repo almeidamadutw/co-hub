@@ -43,6 +43,6 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 | --- | --- | --- |
 | Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
 | Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
-| WhatsApp | Processador e fila implementados | Confirmar remetente, dois destinatários, modelos aprovados e agendamento. Homologar com números de teste. |
+| WhatsApp | Processador e fila implementados | Confirmar remetente, número do suporte, modelo aprovado de novo chamado e agendamento. Homologar com um número de teste. |
 | Links dos sistemas de origem | Dependem da publicação coordenada dos projetos | Validar o destino da Central em cada sistema e preservar os históricos durante a transição. |
 | Notificação do navegador | Depende da permissão do navegador | Verificar o contador e a notificação com duas abas e com a permissão recusada. |

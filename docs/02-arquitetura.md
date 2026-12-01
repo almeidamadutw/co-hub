@@ -38,4 +38,4 @@ Depois de confirmar o perfil, o painel busca agenda, módulos, liberações, aul
 
 A página `/central-suporte` reúne solicitações da Mentoria, do CC-ONE e dos sistemas da clínica. Cada sistema de origem aponta para a Central e pode informar o sistema, a unidade e a categoria na URL. A Central valida os valores aceitos no servidor.
 
-A página consulta a API da própria aplicação para obter tickets, histórico, conversas e notificações. O banco registra as transições e as notificações na mesma operação. O processamento do WhatsApp lê uma fila persistente e roda no servidor. Os comprovantes são imagens em armazenamento privado ou relatos escritos vinculados ao ticket.
+A página consulta a API da própria aplicação para obter tickets, histórico, conversas e notificações. O banco registra as transições e as notificações na mesma operação. O processamento do WhatsApp lê a fila persistente de avisos de novos chamados para o suporte. Os comprovantes são imagens em armazenamento privado ou relatos escritos vinculados ao ticket.
