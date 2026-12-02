@@ -5,6 +5,7 @@ import {
   centralStages,
   centralSystems,
   centralUnits,
+  isAccessCategory,
   parseCategory,
   ticketReference,
   type CentralAction,
@@ -28,6 +29,9 @@ const eventos: Record<string, string> = {
   legacy_import: "Histórico anterior à Central",
   identity_verified: "Identidade confirmada",
   access_code_issued: "Código de acesso emitido",
+  admin_executed: "Operação de suporte registrada",
+  admin_rejected: "Operação recusada pelo sistema",
+  admin_uncertain: "Operação aguardando confirmação",
   whatsapp_sent: "Aviso aceito pelo WhatsApp",
   whatsapp_failed: "Falha no envio do WhatsApp",
 };
@@ -98,6 +102,12 @@ function ConteudoTicket({
   const temControles = podeDecidir || podeIniciar || podeConcluir || aguardaDra;
   const categoria = parseCategory(ticket.categoria);
   const categoriaLabel = categoria ? centralCategories[categoria] : nomeCategoriaTicket(ticket.categoria);
+  const accessTab = isAccessCategory(ticket.categoria) ? "gerenciar-acessos" : "integracoes";
+  const canManage = podeConcluir && Boolean(ticket.unidade) &&
+    (accessTab === "gerenciar-acessos" || ["mudanca", "bug", "problema_tecnico"].includes(String(ticket.categoria)));
+  const adminLink = "/central-suporte?" + new URLSearchParams({
+    aba: accessTab, sistema: ticket.sistema, unidade: ticket.unidade ?? "", ticket: ticket.id,
+  });
   const podeAbrirEmissao = podeConcluir && ticket.sistema === "mentoria" &&
     categoria && categoriasCodigo.has(categoria);
 
@@ -227,6 +237,12 @@ function ConteudoTicket({
         </section>
 
         {erro && <p className={styles.error} role="alert">{erro}</p>}
+        {canManage && <div className={styles.actions}>
+          <Link className={styles.secondary} href={adminLink}>
+            {accessTab === "gerenciar-acessos" ? "Gerenciar acesso deste chamado" : "Abrir integrações deste chamado"}
+          </Link>
+        </div>}
+
 
         {temControles && (
           <section className={styles.section} aria-labelledby={`${detalheId}-acao`}>
@@ -298,7 +314,7 @@ function ConteudoTicket({
                   </button>
                 )}
                 {podeAbrirEmissao && (
-                  <Link className={styles.secondary} href={`/suporte/reset-senha?ticket=${ticket.id}`}>Abrir emissão de código</Link>
+                  <Link className={styles.secondary} href={`/central-suporte/emitir-codigo?ticket=${ticket.id}`}>Abrir emissão de código</Link>
                 )}
               </div>
             )}

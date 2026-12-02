@@ -1,0 +1,362 @@
+.root {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  min-width: 0;
+  padding: 1.15rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  box-shadow: 0 5px 15px #10274508;
+}
+
+.toolbar,
+.panelHeader,
+.actions,
+.segment {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+
+.toolbar,
+.panelHeader {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.intro h2,
+.panelHeader h3,
+.feedback h3 {
+  margin: 0 0 .25rem;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 680;
+  letter-spacing: -.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.intro h2 {
+  font-size: 1.24rem;
+}
+
+.intro p,
+.panelHeader p,
+.feedback p,
+.receipt p,
+.footer {
+  margin: 0;
+  color: var(--muted);
+  font-size: .91rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.scope,
+.filters,
+.formGrid,
+.integrations,
+.accountLayout {
+  display: grid;
+  gap: .7rem;
+}
+
+.scope {
+  flex: 0 1 30rem;
+  grid-template-columns: minmax(9rem, 1.4fr) minmax(9rem, 1fr);
+}
+
+.accountLayout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.accountLayout[data-selected="true"] {
+  grid-template-columns: minmax(0, 1.2fr) minmax(19rem, .8fr);
+}
+
+.filters {
+  grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr));
+  margin: .8rem 0;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: .91rem;
+}
+
+.table th,
+.table td {
+  padding: .63rem .55rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.table th {
+  padding-top: .4rem;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 640;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td strong,
+.table td small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.table td strong {
+  max-width: 24rem;
+  font-weight: 650;
+}
+
+.table td small {
+  color: var(--muted);
+  font-size: .79rem;
+}
+
+.table td:last-child,
+.table th:last-child {
+  text-align: right;
+}
+
+.table tbody tr[data-selected="true"] {
+  background: #edf5fd;
+}
+
+.table button {
+  min-height: 34px;
+  padding: .35rem .55rem;
+  font-size: .82rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: 24px;
+  padding: .14rem .5rem;
+  color: #3c5474;
+  background: #edf2f8;
+  border-radius: 99px;
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+.status:is([data-status="active"], [data-status="ativo"], [data-status="connected"], [data-status="conectado"], [data-status="configured"]) {
+  color: #235843;
+  background: #e1f1e9;
+}
+
+.status:is([data-status="pending"], [data-status="pending_activation"], [data-status="not_configured"]) {
+  color: #735316;
+  background: #faeac5;
+}
+
+.status:is([data-status="error"], [data-status="blocked"], [data-status="disconnected"]) {
+  color: #8c3037;
+  background: #f9e3e5;
+}
+
+.segment {
+  flex-wrap: wrap;
+  margin-top: .85rem;
+}
+
+.segment button[aria-pressed="true"] {
+  color: #194775;
+  border-color: #8aa8c4;
+  background: #eaf2f9;
+}
+
+.form,
+.fields {
+  display: grid;
+  align-content: start;
+  gap: .85rem;
+  min-width: 0;
+  margin-top: .85rem;
+}
+
+.fields {
+  margin: 0;
+}
+
+.formGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.fields small {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 450;
+}
+
+.form > button,
+.feedback button {
+  justify-self: start;
+}
+
+.danger {
+  min-height: 42px;
+  padding: .58rem .9rem;
+  color: #fff;
+  background: #8c3037;
+  border-radius: .55rem;
+  font-size: .91rem;
+  font-weight: 650;
+}
+
+.danger:hover:not(:disabled) {
+  background: #70252c;
+}
+
+.form :is(input[readonly], select:disabled) {
+  background-color: #f5f7fa;
+}
+
+.checkbox {
+  display: flex;
+  gap: .55rem;
+  align-items: flex-start;
+  color: var(--ink);
+  font-size: .88rem;
+}
+
+.checkbox input {
+  margin-top: .19rem;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #1d4770;
+}
+
+.feedback {
+  display: grid;
+  gap: .45rem;
+  min-height: 8rem;
+  align-content: center;
+  border-style: dashed;
+}
+
+.empty {
+  padding: 1rem 0 .35rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.integrations {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.integrationFacts {
+  display: grid;
+  gap: .45rem;
+  margin-top: .75rem;
+}
+
+.integrationFacts div {
+  display: flex;
+  justify-content: space-between;
+  gap: .25rem .7rem;
+  flex-wrap: wrap;
+  padding-top: .45rem;
+  border-top: 1px solid var(--line);
+}
+
+.integrationFacts dt {
+  color: var(--muted);
+  font-size: .86rem;
+}
+
+.integrationFacts dd {
+  font-size: .89rem;
+  font-weight: 610;
+  overflow-wrap: anywhere;
+}
+
+.receipt,
+.refreshError {
+  padding: .75rem;
+  border-radius: .55rem;
+}
+
+.receipt {
+  display: grid;
+  gap: .55rem;
+  margin-top: .8rem;
+  color: #235843;
+  background: #e1f1e9;
+}
+
+.receipt button {
+  min-height: 36px;
+}
+
+.refreshError {
+  background: #fff1f2;
+}
+
+.footer a {
+  color: #235487;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+@media (max-width: 900px) {
+  .accountLayout[data-selected="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 690px) {
+  .toolbar {
+    flex-direction: column;
+  }
+
+  .scope {
+    flex: auto;
+    width: 100%;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .panel {
+    padding: .86rem;
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters > label:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tableWrap .table {
+    min-width: 28rem;
+  }
+}

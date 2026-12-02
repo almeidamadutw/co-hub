@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageLoading from "@/components/PageLoading";
-import SuporteSidebar from "@/components/SuporteSidebar";
 import { obterCabecalhoAutorizacao } from "@/utils/apiAuthClient";
 import { rotaInicialUsuario, sincronizarUsuarioComSessao, type User } from "@/utils/auth";
 import { isTicketId, ticketReference } from "@/utils/centralSuporte";
@@ -37,7 +36,7 @@ export default function ResetSenhaSuportePage() {
         const user = await sincronizarUsuarioComSessao();
         if (!ativo) return;
         if (!user) {
-          router.replace("/login");
+          router.replace("/login?retorno=" + encodeURIComponent("/central-suporte" + window.location.search));
           return;
         }
         if (user.role !== "suporte") {
@@ -105,8 +104,7 @@ export default function ResetSenhaSuportePage() {
   const retorno = ticketId ? "/central-suporte?ticket=" + encodeURIComponent(ticketId) : acessos;
 
   return (
-    <main className="ceo-screen flex min-h-screen overflow-x-hidden bg-[#f3f5f8] text-[#08163F]" data-ceo-screen="suporte/reset-senha">
-      <SuporteSidebar nome={usuario.nome} role={usuario.role} />
+    <main className="ceo-screen flex min-h-screen overflow-x-hidden bg-[#f3f5f8] text-[#08163F]" data-ceo-screen="central-suporte/emitir-codigo">
       <section className="min-w-0 flex-1">
         <header className="ceo-screen-topbar sticky top-0 z-20 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-black/5 bg-white/85 px-4 py-2 backdrop-blur-xl sm:px-6">
           <h1 className="text-xl font-black">Emissão de código de acesso</h1>

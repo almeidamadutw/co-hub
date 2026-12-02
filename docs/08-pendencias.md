@@ -46,3 +46,9 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 | WhatsApp | Processador e fila implementados | Confirmar remetente, número do suporte, modelo aprovado de novo chamado e agendamento. Homologar com um número de teste. |
 | Links dos sistemas de origem | Dependem da publicação coordenada dos projetos | Validar o destino da Central em cada sistema e preservar os históricos durante a transição. |
 | Notificação do navegador | Depende da permissão do navegador | Verificar o contador e a notificação com duas abas e com a permissão recusada. |
+
+## Gestão de acessos e integrações
+
+- Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.
+- Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
+- Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.

@@ -11,12 +11,16 @@ import {
   type CentralNotification, type CentralRole, type CentralSystem, type CentralTicket, type CentralTicketSummary, type CentralUnit,
 } from "@/utils/centralSuporte";
 import TicketDetail from "./TicketDetail";
+import SupportAdministration from "./SupportAdministration";
 import styles from "./central-support.module.css";
 
 const api = "/api/central-suporte";
 const baseTitle = "Central de Suporte | CEO Club One";
 const timeFormat = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
-const pages = { chamados: "Chamados", acessos: "Acessos", aprovacoes: "Aprovações" } as const;
+const pages = {
+  chamados: "Chamados", acessos: "Pedidos de acesso", aprovacoes: "Aprovações",
+  "gerenciar-acessos": "Gerenciar acessos", integracoes: "Integrações",
+} as const;
 const priorities = { baixa: "Baixa", media: "Média", alta: "Alta", urgente: "Urgente" };
 type Tab = keyof typeof pages;
 type Details = { ticket: CentralTicket; events: CentralEvent[]; messages: CentralMessage[] };
@@ -26,7 +30,7 @@ type Initial = {
   initialCategory?: CentralCategory;
   initialTicket?: string;
   initialOpen: boolean;
-  initialTab: "chamados" | "acessos";
+  initialTab: Exclude<Tab, "aprovacoes">;
   initialSearch?: string;
 };
 type View = { role: CentralRole; approverConfigured: boolean; tickets: CentralTicketSummary[]; nextPage: number | null };
@@ -202,10 +206,11 @@ export default function CentralSupport(initial: Initial) {
   const refreshList = useCallback(async (previous?: () => boolean) => {
     if (!session?.token) return;
     const params = new URLSearchParams({ page: String(page), aba: tab });
+    const adminTab = tab === "gerenciar-acessos" || tab === "integracoes";
     Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, value); });
     if (tab === "aprovacoes") params.set("etapa", "aguardando_dra");
     try {
-      const data = await request<View>("?" + params, session.token);
+      const data = await request<View>(adminTab ? "?mode=role" : "?" + params, session.token);
       if (previous?.() || account.current !== session.id) return;
       setView(data);
       setListError("");
@@ -304,9 +309,13 @@ export default function CentralSupport(initial: Initial) {
     setFilters(defaultFilters);
     setTab(next);
     setShowForm(false);
+    const url = new URL(window.location.href);
+    url.search = new URLSearchParams({ aba: next, ...(initial.initialSystem ? { sistema: initial.initialSystem } : {}) }).toString();
+    window.history.replaceState(window.history.state, "", url);
   }
 
   function selectTicket(id: string) {
+    if (tab === "gerenciar-acessos" || tab === "integracoes") setTab("chamados");
     setSelected(id);
     setDetailError("");
     setShowForm(false);
@@ -362,9 +371,13 @@ export default function CentralSupport(initial: Initial) {
   }
 
   const split = typeof window === "undefined" ? "" : window.location.search;
-  const loginReturn = "/central-suporte" + (selected ? "?ticket=" + selected : split);
+  const loginReturn = "/central-suporte" + (selected && !split ? "?ticket=" + selected : split);
   const login = "/login?retorno=" + encodeURIComponent(loginReturn);
   const isStaff = view?.role === "support" || view?.role === "approver";
+  const adminSection = tab === "gerenciar-acessos" ? "accounts" : tab === "integracoes" ? "integrations" : null;
+  const navigation: Tab[] = view?.role === "support"
+    ? ["chamados", "acessos", "aprovacoes", "gerenciar-acessos", "integracoes"]
+    : isStaff ? ["chamados", "acessos", "aprovacoes"] : ["chamados", "acessos"];
   const accessCategories = Object.fromEntries(Object.entries(centralCategories).filter(([key]) => isAccessCategory(key)));
   const current = details?.ticket.id === selected ? details : null;
 
@@ -404,12 +417,12 @@ export default function CentralSupport(initial: Initial) {
     <div className={styles.shell}>
       <section className={styles.hero}>
         <div><h1>Central de Suporte</h1><p>{isStaff ? "Acompanhe chamados, acessos e aprovações em uma única fila." : "Abra pedidos de acesso, mudança ou ajuda com os sistemas."}</p></div>
-        {session && <button type="button" className={styles.primary} onClick={() => { setShowForm(true); setNotice(""); }}><Icon name="plus" /> Novo chamado</button>}
+        {session && <button type="button" className={styles.primary} onClick={() => { if (adminSection) changeTab("chamados"); setShowForm(true); setNotice(""); }}><Icon name="plus" /> Novo chamado</button>}
       </section>
       {session === undefined ? <p className={styles.hint} role="status">Verificando sua sessão…</p> : session === null ? (
         <div className={styles.guest}>
-          {initial.initialTicket ? <Empty icon="shield"><h2>Entre para ver o chamado</h2>
-            <p>A decisão e o histórico ficam disponíveis para a conta autorizada.</p><Link className={styles.primary} href={login}>Entrar e abrir chamado</Link></Empty> :
+          {initial.initialTicket || adminSection ? <Empty icon="shield"><h2>{adminSection ? "Entre com seu acesso de suporte" : "Entre para ver o chamado"}</h2>
+            <p>{adminSection ? "A gestão de contas e integrações está disponível para a equipe de suporte." : "A decisão e o histórico ficam disponíveis para a conta autorizada."}</p><Link className={styles.primary} href={login}>{adminSection ? "Entrar na Central" : "Entrar e abrir chamado"}</Link></Empty> :
             <><FormCard initial={initial} guest onSend={create} /><aside className={styles.guestAside}>
               <Icon name="key" /><h2>Já tem conta na Mentoria?</h2>
               <p>Entre para acompanhar seus chamados e conversar com o suporte.</p>
@@ -420,19 +433,25 @@ export default function CentralSupport(initial: Initial) {
       ) : (
         <>
           <nav className={styles.tabs} aria-label="Seções do suporte">
-            {(isStaff ? ["chamados", "acessos", "aprovacoes"] as const : ["chamados", "acessos"] as const).map((item) =>
+            {navigation.map((item) =>
               <button type="button" key={item} aria-current={tab === item ? "page" : undefined} onClick={() => changeTab(item)}>
-                <Icon name={item === "chamados" ? "tickets" : item === "acessos" ? "key" : "shield"} />{pages[item]}
+                <Icon name={item === "chamados" ? "tickets" : item === "acessos" || item === "gerenciar-acessos" ? "key" : "shield"} />{pages[item]}
               </button>)}
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
-          <div className={styles.workspace}>
+          {adminSection ? (view?.role === "support"
+            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} />
+            : <Empty icon="shield">
+              <h2>{loading ? "Verificando permissões…" : "Área de suporte"}</h2>
+              {listError ? <><p role="alert">{listError}</p><button className={styles.textButton} onClick={() => void refreshList()}>Tentar novamente</button></> :
+                <p>O acesso é reservado à equipe de suporte.</p>}
+            </Empty>) : <div className={styles.workspace}>
             <section className={styles.queue} aria-labelledby="queue-title">
               <div className={styles.queueHeader}>
                 <div><h2 id="queue-title">{tab === "chamados" && !isStaff ? "Meus chamados" : pages[tab]}</h2>
                   {tab === "acessos" && <p>Senha, códigos, ativações e alterações de perfil.</p>}
                   {tab === "aprovacoes" && <p>Chamados encaminhados à Dra. Luciana.</p>}</div>
-                {tab === "acessos" && view?.role === "support" && <Link className={styles.textButton} href="/suporte/usuarios">Contas da Mentoria</Link>}
+                {tab === "acessos" && view?.role === "support" && <button className={styles.textButton} type="button" onClick={() => changeTab("gerenciar-acessos")}>Gerenciar contas</button>}
               </div>
               <div className={styles.filters}>
                 <label className={styles.search}><Icon name="search" /><input type="search" aria-label="Buscar chamados" value={filters.busca}
@@ -476,7 +495,7 @@ export default function CentralSupport(initial: Initial) {
                     <Empty><p role="status">Carregando chamado…</p></Empty>) :
                 <Empty><h2>Selecione um chamado</h2><p>Veja os detalhes, a etapa atual e o histórico.</p></Empty>}
             </div>
-          </div>
+          </div>}
         </>
       )}
     </div>

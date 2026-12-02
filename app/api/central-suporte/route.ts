@@ -81,7 +81,7 @@ function ticketScope(access: Authorized) {
 }
 
 export async function GET(req: NextRequest) {
-  if (erroConfig()) return failure("Central de suporte indisponível.", 503);
+  if (erroConfig()) return failure("A Central precisa ser conectada ao banco deste ambiente.", 503);
   const access = await obterAcessoCentral(req);
   if (!access.ok) return failure(access.mensagem, access.status);
   const admin = criarClienteAdmin();
@@ -89,6 +89,7 @@ export async function GET(req: NextRequest) {
   const ticketId = params.get("ticket");
   const mode = params.get("mode");
   const scope = ticketScope(access);
+  if (mode === "role") return success({ role: access.role, approverConfigured: access.approverConfigured, tickets: [], nextPage: null });
 
   if (ticketId && !isTicketId(ticketId)) return failure("Chamado inválido.", 400);
 
@@ -179,7 +180,7 @@ async function imageFormat(proof: File) {
 }
 
 export async function POST(req: NextRequest) {
-  if (erroConfig()) return failure("Central de suporte indisponível.", 503);
+  if (erroConfig()) return failure("A Central precisa ser conectada ao banco deste ambiente.", 503);
   const contentType = req.headers.get("content-type") ?? "";
   const multipart = contentType.startsWith("multipart/form-data");
   if (!multipart && !contentType.startsWith("application/json")) return failure("Formato de envio inválido.", 415);

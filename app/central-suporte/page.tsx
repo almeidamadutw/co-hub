@@ -12,13 +12,15 @@ export default async function CentralSupportPage({ searchParams }: {
 }) {
   const params = await searchParams;
   const ticket = isTicketId(params.ticket) ? params.ticket : undefined;
+  const tab = params.aba === "acessos" || params.aba === "gerenciar-acessos" || params.aba === "integracoes"
+    ? params.aba : "chamados";
   return <CentralSupport
     initialSystem={parseSystem(params.sistema)}
     initialUnit={parseUnit(params.unidade)}
     initialCategory={parseCategory(params.categoria)}
     initialTicket={ticket}
-    initialOpen={params.novo === "1" || Boolean(params.sistema && !ticket)}
-    initialTab={params.aba === "acessos" ? "acessos" : "chamados"}
+    initialOpen={params.novo === "1" || (tab === "chamados" && Boolean(params.sistema && !ticket))}
+    initialTab={tab}
     initialSearch={typeof params.usuario === "string" ? params.usuario.slice(0, 100) : undefined}
   />;
 }

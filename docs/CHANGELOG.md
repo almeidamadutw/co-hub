@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-02 — Administração na Central de Suporte
+
+- Adicionadas as abas de gestão de contas e integrações para o suporte. As alterações são vinculadas a chamados aprovados, com registro no histórico.
+- Redirecionadas as telas antigas de acessos da Mentoria para a Central. Os conectores de outros sistemas exigem configuração e homologação por unidade.
+
 ## 2026-12-01 — Central de Suporte do CEO Club One
 
 - Criada a fila de tickets da Mentoria e dos sistemas da clínica, com aba Acessos e filtros por sistema, unidade, categoria, etapa, prioridade e situação da identidade.

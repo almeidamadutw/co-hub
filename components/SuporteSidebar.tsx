@@ -11,11 +11,10 @@ type SuporteSidebarProps = {
 
 const menusSuporte = [
   { label: "Dashboard", href: "/suporte" },
-  { label: "Usuários", href: "/suporte/usuarios" },
+  { label: "Gerenciar acessos", href: "/central-suporte?aba=gerenciar-acessos&sistema=mentoria" },
   { label: "Biblioteca", href: "/suporte/biblioteca" },
   { label: "Financeiro", href: "/suporte/financeiro" },
   { label: "Tickets", href: "/central-suporte" },
-  { label: "Reset de senha", href: "/suporte/reset-senha" },
   { label: "Logs", href: "/suporte/logs" },
   { label: "Minha conta", href: "/suporte/conta" },
 ];

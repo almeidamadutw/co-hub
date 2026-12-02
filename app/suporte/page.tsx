@@ -455,12 +455,12 @@ export default function SuportePage() {
                 />
                 <AcaoRapida
                   label="Resetar senha"
-                  onClick={() => router.push("/suporte/reset-senha")}
+                  onClick={() => router.push("/central-suporte?aba=acessos")}
                   secundario
                 />
                 <AcaoRapida
                   label="Gerenciar acessos"
-                  onClick={() => router.push("/suporte/usuarios")}
+                  onClick={() => router.push("/central-suporte?aba=gerenciar-acessos&sistema=mentoria")}
                   secundario
                 />
                 <AcaoRapida
@@ -690,7 +690,7 @@ export default function SuportePage() {
                         type="button"
                         onClick={() =>
                           router.push(
-                            `/suporte/usuarios?busca=${encodeURIComponent(
+                            `/central-suporte?aba=gerenciar-acessos&sistema=mentoria&usuario=${encodeURIComponent(
                               perfil.email || perfil.nome || ""
                             )}`
                           )
@@ -720,7 +720,7 @@ export default function SuportePage() {
 
                 <button
                   type="button"
-                  onClick={() => router.push("/suporte/usuarios")}
+                  onClick={() => router.push("/central-suporte?aba=gerenciar-acessos&sistema=mentoria")}
                   className="mt-4 w-full rounded-2xl bg-[#08163F] px-4 py-3 text-sm font-black text-white transition hover:brightness-110"
                 >
                   Gerenciar usuários e acessos
