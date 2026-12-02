@@ -317,10 +317,10 @@ function AccountEditor({ account, registration, data, busy, mutate, preferredTic
   </section>;
 }
 
-function AccountsPanel({ data, busy, mutate, preferredTicket }: {
-  data: AdministrationData; busy: boolean; mutate: Mutate; preferredTicket?: string;
+function AccountsPanel({ data, busy, mutate, preferredTicket, initialSearch }: {
+  data: AdministrationData; busy: boolean; mutate: Mutate; preferredTicket?: string; initialSearch?: string;
 }) {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch ?? "");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
   const [selection, setSelection] = useState<string | null>(null);
@@ -454,9 +454,9 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
   </section>;
 }
 
-function ScopeAdministration({ section, system, unit, token, onBusy, preferredTicket }: {
+function ScopeAdministration({ section, system, unit, token, onBusy, preferredTicket, initialSearch }: {
   section: AdministrationSection; system: CentralSystem; unit: CentralUnit; token: string;
-  onBusy: (busy: boolean) => void; preferredTicket?: string;
+  onBusy: (busy: boolean) => void; preferredTicket?: string; initialSearch?: string;
 }) {
   const [data, setData] = useState<AdministrationData | null>(null);
   const [fetchError, setFetchError] = useState("");
@@ -510,15 +510,17 @@ function ScopeAdministration({ section, system, unit, token, onBusy, preferredTi
 
   return <>
     {fetchError && <p role="alert" className={`${shared.error} ${styles.refreshError}`}>{fetchError}</p>}
-    {section === "accounts" ? <AccountsPanel data={data} busy={busy} mutate={mutate} preferredTicket={preferredTicket} /> :
+    {section === "accounts" ? <AccountsPanel data={data} busy={busy} mutate={mutate}
+      preferredTicket={preferredTicket} initialSearch={initialSearch} /> :
       data.integrations?.length ? <div className={styles.integrations}>{data.integrations.map((item) => <IntegrationCard
         key={item.id} integration={item} data={data} busy={busy} mutate={mutate} preferredTicket={preferredTicket}
       />)}</div> : <div className={`${styles.panel} ${styles.feedback}`}><h3>Sem integrações para administrar</h3><p>{data.message || "Este sistema não disponibiliza integrações para esta unidade."}</p></div>}
   </>;
 }
 
-export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket }: {
+export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket, initialSearch }: {
   section: AdministrationSection; token: string; initialSystem?: CentralSystem; initialUnit?: CentralUnit; initialTicket?: string;
+  initialSearch?: string;
 }) {
   const [system, setSystem] = useState<CentralSystem>(initialSystem ?? "mentoria");
   const [unit, setUnit] = useState<CentralUnit>(() => {
@@ -547,7 +549,7 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
       </div>
     </header>
     <ScopeAdministration key={`${section}:${system}:${unit}`} section={section} system={system} unit={unit} token={token}
-      onBusy={setBusy} preferredTicket={initialTicket} />
+      onBusy={setBusy} preferredTicket={initialTicket} initialSearch={initialSearch} />
     <p className={styles.footer}>Após executar a mudança, registre o comprovante no chamado da Central. {initialTicket ?
       <Link href={`/central-suporte?ticket=${encodeURIComponent(initialTicket)}`}>Voltar ao chamado</Link> :
       <Link href="/central-suporte?aba=acessos">Abrir chamados de acesso</Link>}

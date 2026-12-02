@@ -440,7 +440,7 @@ export default function CentralSupport(initial: Initial) {
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {adminSection ? (view?.role === "support"
-            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} />
+            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} />
             : <Empty icon="shield">
               <h2>{loading ? "Verificando permissões…" : "Área de suporte"}</h2>
               {listError ? <><p role="alert">{listError}</p><button className={styles.textButton} onClick={() => void refreshList()}>Tentar novamente</button></> :

@@ -255,7 +255,8 @@ export async function POST(req: NextRequest) {
     return json({ error: "Confirme a exclusão da conta cancelada." }, 400);
   }
   const resource = string(action === "account.create" ? data.email : data.id);
-  const validResource = action === "account.create" ? /^[^\s@]+@[^\s@]+$/.test(resource) : /^[a-z0-9_.:-]{1,180}$/i.test(resource);
+  const emailResource = action.startsWith("account.") && /^[a-z0-9._+%-]+@[a-z0-9.-]+$/i.test(resource);
+  const validResource = emailResource || (action !== "account.create" && /^[a-z0-9_.:-]{1,180}$/i.test(resource));
   if (!validResource) return json({ error: "Informe a conta ou integração desta operação." }, 400);
   const bridge = supportBridge(system);
   if (system !== "mentoria" && !bridge) return json({ error: "Conector do sistema indisponível." }, 503);
