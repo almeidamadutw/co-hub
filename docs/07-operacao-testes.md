@@ -50,7 +50,7 @@ Confirmar build, migrações, variáveis e estado do deploy no provedor real. N�
 
 ## Implantação e homologação da Central de Suporte
 
-1. Confirme o estado do banco de teste e aplique `supabase/migrations/20261201154000_central_suporte.sql` e depois `supabase/migrations/20261201154500_central_suporte_codigos.sql`. Verifique a fila, o histórico, as permissões e o bucket privado `central-suporte-comprovantes` antes de publicar o frontend que depende da migração.
+1. Confirme o estado do banco de teste e aplique `supabase/migrations/20261201154000_central_suporte.sql` , depois `supabase/migrations/20261201154500_central_suporte_codigos.sql` e `supabase/migrations/20261202160000_central_suporte_administracao.sql`. Verifique a fila, o histórico, as permissões e o bucket privado `central-suporte-comprovantes` antes de publicar o frontend que depende da migração.
 2. Com acesso administrativo ao banco, vincule o UUID da conta ativa da Dra. Luciana em `public.central_suporte_approvers`. A coluna `singleton` só aceita `true` e mantém uma única conta vinculada. Valide o perfil de suporte e teste com usuários fictícios. Verifique que um solicitante visualiza os próprios chamados e que a Dra. Luciana volta ao ticket após entrar no sistema pelo link.
 3. Abra chamados com e sem sessão. Confirme o protocolo, o limite de frequência do formulário externo, a fila, os filtros de Acessos e o reaproveitamento de uma tentativa reenviada.
 4. Teste a aprovação pelo suporte, o encaminhamento, a aprovação e a negativa pela Dra. Luciana e as recusas por etapa e perfil. Inicie a execução após aprovar. Valide o bloqueio de conclusão sem comprovante e as conclusões com texto e com imagem.
@@ -60,3 +60,5 @@ Confirmar build, migrações, variáveis e estado do deploy no provedor real. N�
 Se os avisos do WhatsApp precisarem ser pausados, desative a configuração de envio no servidor. Antes de reativar, revise os registros pendentes. Em rollback de interface, preserve os tickets, o histórico e os comprovantes no banco.
 
 Na revisão local, build do Next.js, TypeScript e lint direcionado passaram. Testes em PostgreSQL isolado verificaram preservação do histórico, permissões por perfil, aprovação, negativa, comprovação privada, limites e reenvio do formulário público e reprocessamento da fila. Em Chromium com contas e chamados fictícios, foram conferidos o pedido aberto sem sessão, os filtros de Acessos, o encaminhamento, o link que retorna ao chamado após o login, a aprovação e a comprovação. A entrega real de avisos e a homologação no ambiente da clínica permanecem pendentes.
+
+No Storage gerenciado, o executor da migração pode não ser dono de `storage.objects`. Nesse caso, a criação do bucket privado só prossegue com RLS ativo e com as políticas permissivas de biblioteca e materiais verificadas pela migração. Acesso aos comprovantes é feito no servidor. Revise essas políticas antes de ampliar o acesso a novos buckets.

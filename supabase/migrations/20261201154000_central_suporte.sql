@@ -193,11 +193,30 @@ set public = false,
     allowed_mime_types = excluded.allowed_mime_types;
 
 -- Protege os comprovantes também contra permissões amplas de outros buckets.
-drop policy if exists central_suporte_comprovantes_privados on storage.objects;
-create policy central_suporte_comprovantes_privados on storage.objects
-  as restrictive for all to anon, authenticated
-  using (bucket_id <> 'central-suporte-comprovantes')
-  with check (bucket_id <> 'central-suporte-comprovantes');
+do $storage_policy$
+begin
+  if pg_has_role(current_user, (select relowner from pg_class where oid = 'storage.objects'::regclass), 'USAGE') then
+    drop policy if exists central_suporte_comprovantes_privados on storage.objects;
+    create policy central_suporte_comprovantes_privados on storage.objects
+      as restrictive for all to anon, authenticated
+      using (bucket_id <> 'central-suporte-comprovantes')
+      with check (bucket_id <> 'central-suporte-comprovantes');
+  elsif not (select relrowsecurity from pg_class where oid = 'storage.objects'::regclass)
+    or exists (
+      select 1 from pg_policies
+      where schemaname = 'storage' and tablename = 'objects' and permissive = 'PERMISSIVE'
+        and md5(concat_ws('|', policyname, roles::text, cmd, qual, with_check)) not in (
+          -- Políticas vigentes limitadas a ceo-club-biblioteca e ceo-club-materiais.
+          '11e483c5068858cb0767bafc0850eae8', 'c7363a09531dde2d0afdc7ef9e6a180b',
+          'cd1311faa3b18c64ab24f15579da24bd', '5ceb857b752bfaa5d10909324fe227b4',
+          'c2d51efb3ac5352d0dca85f02e2dc4eb'
+        )
+    )
+  then
+    raise exception 'Revise as políticas de storage.objects antes de habilitar o bucket de comprovantes.';
+  end if;
+end
+$storage_policy$;
 
 create or replace function public.central_suporte_role(p_actor_id uuid)
 returns text
