@@ -105,6 +105,12 @@ function options(value: unknown) {
   }).filter(x => x.value && x.label) : [];
 }
 
+function dateMetadata(value: unknown) {
+  if (typeof value !== "string" || value.length > 40) return undefined;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? new Date(time).toISOString() : undefined;
+}
+
 function safeMetadata(body: AdminData) {
   const accountFields = Array.isArray(body.accountFields) ? body.accountFields.slice(0, 30).map(entry => {
     const f = record(entry);
@@ -142,6 +148,7 @@ function safeMetadata(body: AdminData) {
       : undefined;
     return {
       onboarding, id: string(integration.id, 80), name: string(integration.name), status: string(integration.status),
+      lastAttemptAt: dateMetadata(integration.lastAttemptAt), lastSuccessAt: dateMetadata(integration.lastSuccessAt),
       fields, description: string(integration.description, 250) || undefined,
       actions: Array.isArray(integration.actions) ? integration.actions.filter(isAdminAction) : undefined,
       capabilities: Array.isArray(integration.capabilities) ? integration.capabilities.filter(isAdminAction) : undefined,

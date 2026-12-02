@@ -198,6 +198,12 @@
   margin: 0;
 }
 
+.form h4 {
+  margin: 0;
+  font-size: .96rem;
+  font-weight: 660;
+}
+
 .formGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }

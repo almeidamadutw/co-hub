@@ -63,6 +63,8 @@ type Integration = {
   name: string;
   description?: string;
   status: string;
+  lastAttemptAt?: string;
+  lastSuccessAt?: string;
   fields?: Field[];
   capabilities?: string[];
   actions?: string[];
@@ -114,6 +116,12 @@ function label(options: Option[], value: string) {
 
 function unitLabel(unit: string | null) {
   return unit && Object.hasOwn(centralUnits, unit) ? centralUnits[unit as CentralUnit] : null;
+}
+
+function formatTimestamp(value?: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? "" : date.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
 function normalize(text: string) {
@@ -390,6 +398,8 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
   const selectedEligible = eligible.some((ticket) => ticket.id === selectedTicket) ? selectedTicket : "";
   const fields = integration.fields ?? [];
   const editableFields = fields.filter((field) => !field.actions?.length || (action && field.actions.includes(action)));
+  const lastAttempt = formatTimestamp(integration.lastAttemptAt);
+  const lastSuccess = formatTimestamp(integration.lastSuccessAt);
   const onboarding = action === "integration.update" ? integration.onboarding : undefined;
 
   function choose(operation: keyof typeof integrationActionLabels) {
@@ -425,6 +435,10 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
       <div><h3>{integration.name}</h3>{integration.description && <p>{integration.description}</p>}</div>
       <span className={styles.status} data-status={integration.status}>{label([], integration.status)}</span>
     </header>
+    {(lastAttempt || lastSuccess) && <dl className={styles.integrationFacts}>
+      {lastAttempt && <div><dt>Última tentativa</dt><dd>{lastAttempt}</dd></div>}
+      {lastSuccess && <div><dt>Último resultado confirmado</dt><dd>{lastSuccess}</dd></div>}
+    </dl>}
     {operations.length > 1 && <div className={styles.segment} aria-label={`Operação em ${integration.name}`}>
       {operations.map((operation) => <button key={operation} type="button" className={shared.outline}
         aria-pressed={action === operation} disabled={busy} onClick={() => choose(operation)}>
@@ -432,7 +446,8 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
       </button>)}
     </div>}
     {receipt && <Receipt result={receipt} onClose={() => setReceipt(null)} />}
-    {onboarding ? <div className={styles.form}>
+    {onboarding && <div className={styles.form}>
+      {editableFields.length > 0 && <h4>Vincular número</h4>}
       <TicketPicker tickets={eligible} value={selectedEligible} onChange={setSelectedTicket} />
       <MetaWhatsAppSignup config={onboarding} disabled={busy || !selectedEligible}
         onComplete={async (values) => {
@@ -440,15 +455,17 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
           const result = await mutate("integration.update", selectedEligible, { id: integration.id, values });
           setReceipt(result);
         }} />
-    </div> : action ? <form key={action} className={styles.form} onSubmit={submit}>
+    </div>}
+    {action && (!onboarding || editableFields.length > 0) && <form key={action} className={styles.form} onSubmit={submit}>
       <fieldset disabled={busy} className={styles.fields}>
+        {onboarding && <h4>Configurar conexão</h4>}
         {action === "integration.update" && editableFields.map((field) => <DynamicField field={field} key={field.key} />)}
         <TicketPicker tickets={eligible} preferred={preferredTicket} />
       </fieldset>
       {error && <p className={shared.error} role="alert">{error}</p>}
       <button className={shared.primary} disabled={busy || !eligible.length}>{busy ? "Processando…" : actionLabels[action]}</button>
-    </form> : null}
-    {(action !== "integration.update" || onboarding) && fields.length > 0 && <dl className={styles.integrationFacts}>
+    </form>}
+    {action !== "integration.update" && fields.length > 0 && <dl className={styles.integrationFacts}>
       {fields.map((field) => <div key={field.key}><dt>{field.label}</dt><dd>{field.secret || field.value == null ? (field.configured ? "Configurado" : "Sem configuração") : String(field.value)}</dd></div>)}
     </dl>}
   </section>;
