@@ -1,3 +1,4 @@
+set local lock_timeout = '4s';
 -- Keep connector input and credentials out of the ticket history.
 create table if not exists private.central_support_admin_operations (
   id uuid primary key,
@@ -98,8 +99,7 @@ begin
 end;
 $$;
 
-drop trigger if exists central_support_admin_check_close on public.suporte_tickets;
-create trigger central_support_admin_check_close before update of etapa on public.suporte_tickets
+create or replace trigger central_support_admin_check_close before update of etapa on public.suporte_tickets
   for each row execute function private.central_support_admin_check_close();
 
 revoke all on function private.central_support_admin_check_close() from public, anon, authenticated, service_role;
