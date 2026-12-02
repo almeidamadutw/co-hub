@@ -237,7 +237,7 @@ export default function MentoradoProgressoPage() {
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <button
-                onClick={() => router.push("/mentorado/suporte")}
+                onClick={() => router.push("/central-suporte")}
                 className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-sm sm:text-sm"
               >
                 Suporte

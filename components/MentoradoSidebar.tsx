@@ -17,7 +17,7 @@ const menusMentorado = [
   { label: "Praticar", href: "/mentorado/praticar" },
   { label: "Meu progresso", href: "/mentorado/progresso" },
   { label: "Financeiro", href: "/mentorado/financeiro" },
-  { label: "Suporte", href: "/mentorado/suporte" },
+  { label: "Suporte", href: "/central-suporte" },
   { label: "Minha conta", href: "/mentorado/conta" },
 ];
 

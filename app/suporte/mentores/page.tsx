@@ -1,5 +1,5 @@
 import { permanentRedirect } from "next/navigation";
 
 export default function SuporteMentoresRedirectPage() {
-  permanentRedirect("/suporte/usuarios?perfil=mentor");
+  permanentRedirect("/central-suporte?aba=gerenciar-acessos&sistema=mentoria&perfil=mentor");
 }

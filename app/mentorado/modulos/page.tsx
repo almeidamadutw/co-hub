@@ -438,7 +438,7 @@ export default function MentoradoModulosPage() {
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => router.push("/mentorado/suporte")}
+                onClick={() => router.push("/central-suporte")}
                 className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-sm sm:text-sm"
               >
                 Suporte

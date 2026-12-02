@@ -451,16 +451,16 @@ export default function SuportePage() {
               <div className="flex flex-wrap gap-2">
                 <AcaoRapida
                   label="Abrir chamados"
-                  onClick={() => router.push("/suporte/tickets")}
+                  onClick={() => router.push("/central-suporte")}
                 />
                 <AcaoRapida
                   label="Resetar senha"
-                  onClick={() => router.push("/suporte/reset-senha")}
+                  onClick={() => router.push("/central-suporte?aba=acessos")}
                   secundario
                 />
                 <AcaoRapida
                   label="Gerenciar acessos"
-                  onClick={() => router.push("/suporte/usuarios")}
+                  onClick={() => router.push("/central-suporte?aba=gerenciar-acessos&sistema=mentoria")}
                   secundario
                 />
                 <AcaoRapida
@@ -533,7 +533,7 @@ export default function SuportePage() {
 
                 <button
                   type="button"
-                  onClick={() => router.push("/suporte/tickets")}
+                  onClick={() => router.push("/central-suporte")}
                   className="rounded-xl bg-[#eef2ff] px-4 py-2 text-xs font-black text-[#12317C] transition hover:bg-[#e0e7ff]"
                 >
                   Ver fila completa →
@@ -563,7 +563,7 @@ export default function SuportePage() {
                       key={ticket.id}
                       type="button"
                       onClick={() =>
-                        router.push(`/suporte/tickets?ticket=${ticket.id}`)
+                        router.push(`/central-suporte?ticket=${ticket.id}`)
                       }
                       className="flex w-full flex-col gap-3 p-4 text-left transition hover:bg-[#f9fafb] sm:flex-row sm:items-center sm:justify-between sm:p-5"
                     >
@@ -690,7 +690,7 @@ export default function SuportePage() {
                         type="button"
                         onClick={() =>
                           router.push(
-                            `/suporte/usuarios?busca=${encodeURIComponent(
+                            `/central-suporte?aba=gerenciar-acessos&sistema=mentoria&usuario=${encodeURIComponent(
                               perfil.email || perfil.nome || ""
                             )}`
                           )
@@ -720,7 +720,7 @@ export default function SuportePage() {
 
                 <button
                   type="button"
-                  onClick={() => router.push("/suporte/usuarios")}
+                  onClick={() => router.push("/central-suporte?aba=gerenciar-acessos&sistema=mentoria")}
                   className="mt-4 w-full rounded-2xl bg-[#08163F] px-4 py-3 text-sm font-black text-white transition hover:brightness-110"
                 >
                   Gerenciar usuários e acessos

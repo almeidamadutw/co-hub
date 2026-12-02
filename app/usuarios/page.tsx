@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Usuarios() {
-  redirect("/suporte/usuarios");
+  redirect("/central-suporte?aba=gerenciar-acessos&sistema=mentoria");
 }

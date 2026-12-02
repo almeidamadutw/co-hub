@@ -22,6 +22,7 @@ const menusPorRole: Record<SidebarRole, CeoNavigationItem[]> = {
     { label: "Simulados", href: "/mentor/simulados" },
     { label: "Financeiro", href: "/mentor/financeiro" },
     { label: "Relatórios", href: "/mentor/relatorios" },
+    { label: "Suporte", href: "/central-suporte" },
     { label: "Minha conta", href: "/mentor/conta" },
   ],
   mentorado: [
@@ -32,21 +33,22 @@ const menusPorRole: Record<SidebarRole, CeoNavigationItem[]> = {
     { label: "Progresso", href: "/mentorado/progresso" },
     { label: "Financeiro", href: "/mentorado/financeiro" },
     { label: "Agenda", href: "/mentorado/agenda" },
-    { label: "Suporte", href: "/mentorado/suporte" },
+    { label: "Suporte", href: "/central-suporte" },
     { label: "Minha conta", href: "/mentorado/conta" },
   ],
   financeiro: [
     { label: "Dashboard", href: "/mentor/financeiro" },
     { label: "Cobranças", href: "/mentor/financeiro" },
     { label: "Relatórios", href: "/mentor/relatorios" },
+    { label: "Suporte", href: "/central-suporte" },
     { label: "Minha conta", href: "/mentor/conta" },
   ],
   suporte: [
     { label: "Dashboard", href: "/suporte" },
-    { label: "Usuários", href: "/suporte/usuarios" },
+    { label: "Gerenciar acessos", href: "/central-suporte?aba=gerenciar-acessos&sistema=mentoria" },
     { label: "Biblioteca", href: "/suporte/biblioteca" },
     { label: "Financeiro", href: "/suporte/financeiro" },
-    { label: "Reset de senha", href: "/suporte/reset-senha" },
+    { label: "Central de Suporte", href: "/central-suporte" },
     { label: "Minha conta", href: "/suporte/conta" },
   ],
 };

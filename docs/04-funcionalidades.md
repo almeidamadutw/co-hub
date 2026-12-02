@@ -17,7 +17,7 @@
 Dashboard, Agenda, Módulos, Praticar, Progresso, Biblioteca, Financeiro, Suporte e Conta. O conteúdo apresentado deve respeitar liberação e vínculo do usuário.
 
 ## Suporte (rotas `app/suporte/`)
-Visão geral, Usuários, Mentores, Mentorados, Tickets, Logs, Biblioteca, Financeiro, Reset de senha, Conta e consultas de mentor.
+Visão geral, Usuários, Mentores, Mentorados, Central de Suporte, Logs, Biblioteca, Financeiro, Reset de senha, Conta e consultas de mentor.
 
 ## Particularidades implementadas
 - Vídeos e materiais associados às aulas; atividades práticas podem ter respostas.
@@ -54,3 +54,13 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 - Os componentes mantém os handlers, a busca, os filtros, os dados reais e a navegação já existentes. As mudanças são de apresentação (navegação, cor, hierarquia, sombra, tipografia, responsividade, estados de foco).
 - **Suporte → Usuários:** o código de ativação de novas contas ativas aparece em diálogo de uso único. Em contas existentes, o suporte pode clicar **Gerar código de ativação** (sem primeiro acesso concluído) ou **Gerar código** (contas já utilizadas), na lista e nas ações da ficha. O mesmo endpoint administrativo já autorizado em `/api/auth/recuperar-senha/suporte` emite código temporário, sem expor segredos em logs ou armazená-los na interface.
 - Contas sem status Ativo ou sem login não podem solicitar código; primeiro salve o status correto. A emissão exige autenticação de suporte no backend.
+
+## Central de Suporte do CEO Club One
+
+| Perfil | O que pode fazer |
+| --- | --- |
+| Solicitante | Abrir um chamado e acompanhar os próprios tickets e conversas ao entrar com a conta da Mentoria. O formulário externo gera um protocolo para quem ainda não tem acesso. |
+| Suporte | Consultar a fila e a aba Acessos, fazer triagem, decidir na Central ou encaminhar à Dra. Luciana, copiar o link de aprovação e acompanhar a decisão, executar a mudança e registrar comprovante. |
+| Dra. Luciana | Abrir os chamados que chegaram para sua decisão, aprovar ou negar e registrar o motivo da negativa. |
+
+A aba **Acessos** reúne pedidos de novo acesso, ativação, desativação, alteração de senha, emissão de código e mudança de perfil ou unidade. Filtros por sistema, unidade, etapa, tipo de pedido, prioridade e identidade ajudam a localizar a solicitação. A Central mantém a conversa, a etapa atual, o autor das movimentações, as datas e o histórico de aprovação e execução. A equipe autorizada pode consultar o comprovante.

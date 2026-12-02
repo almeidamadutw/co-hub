@@ -30,3 +30,11 @@ Manter autenticação na API, políticas de Row Level Security, bucket de foto p
 A interface aceita `nome@ceoclubmentoria`. O adaptador em `utils/loginCEO.ts` resolve o endereço técnico já cadastrado no Auth. A senha e o UUID existentes continuam associados ao mesmo perfil. O suporte gera códigos com a API administrativa do Auth. A aplicação registra uma assinatura HMAC do código vinculada ao perfil e ao pedido, e valida a prova de uso único antes de alterar a senha. A validade segue o limite de OTP configurado no Auth e a janela de até duas horas da solicitação. A rotação da chave administrativa exige nova emissão para códigos pendentes.
 
 A migração `20261118131015_codigos_de_acesso.sql` registra o pedido na fila de chamados, vincula a emissão à solicitação e atualiza o histórico na conclusão. As quatro funções são restritas ao papel de serviço.
+
+## Central de Suporte
+
+- `GET /api/central-suporte` lista os tickets permitidos e aceita filtros por sistema, unidade, categoria, etapa, prioridade, identidade do solicitante e busca. `?ticket=<uuid>` abre um ticket. Para consultar avisos, use `?mode=notifications`. `?mode=proof&ticket=<uuid>` devolve a imagem apenas para a equipe autorizada.
+- `POST /api/central-suporte` recebe a abertura, o registro de leitura e os comandos do fluxo. A abertura usa uma chave de idempotência por envio. A entrada sem login tem limites por IP, e-mail e volume global a cada hora.
+- A migração `20261201154000_central_suporte.sql` acrescenta sistema, unidade, etapa, decisão e comprovação a `suporte_tickets`. `suporte_ticket_mensagens` conserva as conversas anteriores. `central_suporte_events` contém as movimentações, `central_suporte_notifications` registra os avisos por destinatário e `support_whatsapp_jobs` sustenta o envio e as novas tentativas dos avisos de novos chamados ao WhatsApp do suporte.
+- A integração de entrada aceita `?sistema=avera|nezva|lyvra|sterya|re-human|mentoria|cc-one`, `?unidade=sorocaba|salto|mentoria|outra` e `?categoria=senha|codigo|acesso`, entre as categorias disponíveis. Envie identificadores de contexto sem nomes, e-mails, senhas, códigos ou outros dados pessoais na URL.
+- O envio e a retomada dos avisos pelo WhatsApp usam um processo separado da consulta dos tickets. Veja o modelo, as variáveis e ponto de execução no [guia de WhatsApp](central-suporte-whatsapp.md).
