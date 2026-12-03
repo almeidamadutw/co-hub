@@ -139,11 +139,9 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const { data, error } = await admin
-    .from("profiles")
-    .select(camposPerfilLista)
-    .is("excluido_em", null)
-    .order("created_at", { ascending: false });
+  let list = admin.from("profiles").select(camposPerfilLista).is("excluido_em", null);
+  if (process.env.CEO_HUB_ORIGIN) list = list.eq("hub_central_only", false);
+  const { data, error } = await list.order("created_at", { ascending: false });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

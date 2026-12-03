@@ -69,3 +69,5 @@ Nas próximas mudanças, registrar `data | módulo | alteração | migração/AP
 ## 2026-12-03 — Entrada central pelo CEO Club Hub
 
 A Mentoria e a Central passam a aceitar autorizações distintas do Hub, com preservação dos perfis e históricos locais. A Central continua processando tickets e integrações. Ativação e troca de senha ficam na área de acesso do Hub. Consulte os fluxos de uso e o guia de operação para a configuração e os testes pendentes.
+
+A primeira entrada autorizada também pode criar o perfil local de pessoas novas. O cadastro existente continua acessível pelo vínculo individual. Operadores de suporte e aprovação exigem conferência de uma conta existente.

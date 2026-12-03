@@ -9,7 +9,10 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 
 export type Audience = "central" | "mentoria";
+type HubIdentity = { id: string; username: string; displayName: string };
+type Provision = { kind: "new"; mentoriaRole?: string };
 export type Grant = {
+  provision?: Provision | null;
   app: string;
   role: string;
   subject: string;
@@ -167,6 +170,7 @@ async function requestHub(
     return null;
   return {
     grant,
+    user: response.user as HubIdentity | undefined,
     token: response.token as string | undefined,
     until: Date.parse(response.expiresAt),
   };
@@ -186,7 +190,11 @@ export function userClient(native: string) {
   });
 }
 
-async function nativeSession(subject: string, until: number) {
+async function nativeSession(
+  grant: Grant,
+  userIdentity: HubIdentity | undefined,
+  until: number,
+) {
   const key =
     process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -194,9 +202,74 @@ async function nativeSession(subject: string, until: number) {
   const admin = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const {
+  const subject = grant.subject;
+  let {
     data: { user },
+    error: lookupError,
   } = await admin.auth.admin.getUserById(subject);
+  if (grant.provision != null) {
+    if (
+      grant.provision.kind !== "new" ||
+      !userIdentity ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        userIdentity.id,
+      ) ||
+      !/^[a-z0-9][a-z0-9._-]{0,47}@ceoclubhub$/.test(userIdentity.username) ||
+      typeof userIdentity.displayName !== "string" ||
+      !userIdentity.displayName.trim() ||
+      userIdentity.displayName.length > 160
+    )
+      return null;
+    if (grant.app === "central" && grant.role !== "requester") return null;
+    const centralOnly =
+      grant.app === "central" && !grant.provision.mentoriaRole;
+    const role =
+      grant.app === "central"
+        ? (grant.provision.mentoriaRole ?? "mentorado")
+        : grant.role;
+    if (
+      !["mentor", "mentorado", "financeiro"].includes(role) ||
+      (grant.app === "mentoria" && !grant.units.includes("mentoria"))
+    )
+      return null;
+    const email = "hub." + subject + "@identity.invalid";
+    if (!user) {
+      if (lookupError?.status !== 404 && lookupError?.code !== "user_not_found")
+        return null;
+      const created = await admin.auth.admin.createUser({
+        id: subject,
+        email,
+        email_confirm: true,
+        password: randomBytes(32).toString("base64url"),
+        app_metadata: {
+          hub_broker: "ceoclubhub",
+          hub_user_id: userIdentity.id,
+          hub_username: userIdentity.username,
+        },
+        user_metadata: { nome: userIdentity.displayName, role },
+      });
+      // A concurrent exchange can create the reserved user first. Resolve only the reserved UUID.
+      user =
+        created.data.user ??
+        (await admin.auth.admin.getUserById(subject)).data.user;
+    }
+    if (
+      user?.id !== subject ||
+      user.email !== email ||
+      user.app_metadata.hub_broker !== "ceoclubhub" ||
+      user.app_metadata.hub_user_id !== userIdentity.id
+    )
+      return null;
+    const prepared = await admin.rpc("hub_prepare_native_profile", {
+      p_subject: subject,
+      p_hub: userIdentity.id,
+      p_name: userIdentity.displayName,
+      p_role: role,
+      p_units: grant.units,
+      p_central_only: centralOnly,
+    });
+    if (prepared.error) return null;
+  }
   if (!user?.email || user.id !== subject) return null;
   const link = await admin.auth.admin.generateLink({
     type: "magiclink",
@@ -235,7 +308,7 @@ async function localGrant(grant: Grant, native: string) {
   const client = userClient(native);
   const { data: profile } = await client
     .from("profiles")
-    .select("role,status,excluido_em")
+    .select("role,status,excluido_em,hub_central_only")
     .eq("id", grant.subject)
     .maybeSingle();
   if (
@@ -258,6 +331,7 @@ async function localGrant(grant: Grant, native: string) {
     );
   }
   return (
+    !profile.hub_central_only &&
     grant.units.includes("mentoria") &&
     ["mentor", "mentorado", "financeiro", "suporte"].includes(grant.role) &&
     profile.role === grant.role
@@ -304,7 +378,11 @@ export async function finish(req: NextRequest, app: Audience) {
     verifier: proof.verifier,
   });
   if (!response?.token) return fail(403);
-  const pair = await nativeSession(response.grant.subject, response.until);
+  const pair = await nativeSession(
+    response.grant,
+    response.user,
+    response.until,
+  );
   if (!pair || !(await localGrant(response.grant, pair.native)))
     return fail(403);
   const target = destination(app, response.grant.role, proof.query);
