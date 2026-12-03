@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "@/utils/supabase";
+import { supabase, appUser } from "@/utils/supabase";
 import { getUsuarioLogado, usuarioTemPermissao, User } from "@/utils/auth";
 import {
   aplicarStatusFinanceiroEfetivo,
@@ -100,7 +100,7 @@ export default function FinanceiroMentoradoPage() {
 
     setUsuario(usuarioLogado);
 
-    const { data: authData, error: authError } = await supabase.auth.getUser();
+    const { data: authData, error: authError } = await appUser();
 
     if (authError || !authData.user) {
       setErro("Sessão não encontrada. Faça login novamente.");

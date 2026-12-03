@@ -29,3 +29,15 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 ## Verificação local
 
 O build Next.js e a verificação TypeScript foram executados com credenciais fictícias. Em PostgreSQL isolado, a suíte confirmou autorização do suporte, exigência de chamado aprovado em execução, recusa de outra unidade, outro sistema e tipo incompatível, bloqueio de duplicidade, histórico da operação e conclusão com comprovação. As validações locais usam cadastros de teste. O acesso aos conectores implantados deve ser homologado antes de desativar as áreas de origem.
+
+## Operação com o CEO Club Hub
+
+Com a entrada central habilitada, o botão **Área de acesso** leva ao Hub. **Falar com suporte** abre o formulário público. O painel da Central usa o mesmo histórico e a mesma fila de aprovações já existentes.
+
+1. Para cadastro, mudança de setor, desativação ou emissão de código do Hub, abra um chamado do sistema **CEO Club Hub**. Informe o login de destino, a unidade e os acessos solicitados. Para acessos que abrangem mais de uma unidade, selecione **Hub · todas as unidades**.
+2. O suporte faz a triagem e encaminha à Dra. Luciana. Quando a aprovação for registrada, inicie a execução e abra **Gerenciar acesso deste chamado**. O Hub aproveita o protocolo e o usuário selecionados.
+3. No cadastro ou na emissão de código, confirme a identidade pelo canal habitual. A senha é definida pela própria pessoa em **Ativar acesso** ou **Esqueci a senha**. Um chamado executado não pode emitir outro código.
+4. Ao atribuir o aplicativo a uma pessoa que já possui conta, use a busca de perfis do sistema e confira nome, papel e unidade. A Central consulta o cadastro de origem. A concessão identifica aquele registro pelo seu identificador estável.
+5. Na aba **Integrações**, as operações de configuração e sincronização continuam ligadas ao conector e ao chamado do sistema correspondente.
+
+A configuração requer as duas migrações do repositório `ceo-club-one` no banco da Central, os segredos de comunicação no servidor e o vínculo entre o administrador do Hub e o perfil de suporte existente. O banco operacional de cada aplicativo continua responsável pelos registros da clínica.

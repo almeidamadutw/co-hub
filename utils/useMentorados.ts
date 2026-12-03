@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/utils/supabase";
+import { appSession } from "@/utils/supabase";
 
 export type MentoradoResumo = {
   id: string;
@@ -45,7 +45,7 @@ export function useMentorados() {
     setErro("");
 
     try {
-      const { data } = await supabase.auth.getSession();
+      const { data } = await appSession();
       const token = data.session?.access_token;
 
       if (!token) {

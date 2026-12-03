@@ -28,3 +28,5 @@ Perfis identificados: `mentor`, `mentorado`, `financeiro`, `suporte`. A gestão 
 - Comprovantes ficam disponíveis apenas pela API autenticada. A URL do aviso de novo chamado no WhatsApp do suporte leva ao ticket e exige o login apropriado. O aviso utiliza texto genérico e o identificador do ticket.
 - Ao atender senha, código ou alteração de acesso, confirme a identidade por canal conhecido. Cadastre no histórico o que foi feito. Guarde códigos, credenciais e dados de pacientes fora dos tickets e comprovantes.
 - A emissão de código vinculada a um ticket da Mentoria exige a etapa **Em execução**, conta de destino elegível e confirmação da identidade. A Central registra a confirmação e a emissão no histórico. Entregue o código diretamente à pessoa identificada.
+
+Para os chamados de conta do CEO Club Hub, a autorização guarda o login de destino. A execução verifica se houve encaminhamento do suporte e decisão da aprovadora, se o tipo de chamado corresponde à ação e se o operador segue autorizado pela Central. O consumo do protocolo e a alteração da conta ocorrem na mesma transação. O cadastro e a emissão de código exigem confirmação de identidade pelo suporte.

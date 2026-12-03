@@ -53,3 +53,6 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 - Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.
 - Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
 - Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.
+
+- Implementado e verificado com build local: integração de entrada do Hub por vínculo individual, escopos distintos para Mentoria e Central e páginas de atendimento público e autenticado.
+- A homologar antes do corte: mentores, mentorados externos, suporte, financeiro e aprovação de chamados, revogação e abertura incorporada nos navegadores da equipe. Confirmar os vínculos de todos os perfis e revisar as credenciais legadas no provedor local.

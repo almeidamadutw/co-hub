@@ -65,3 +65,7 @@ A coroa percorre cada trecho da animação em seis segundos. O formulário usa u
 - **Nenhuma funcionalidade nem dado operacional foi alterado.**
 
 Nas próximas mudanças, registrar `data | módulo | alteração | migração/API relacionada | como testar`.
+
+## 2026-12-03 — Entrada central pelo CEO Club Hub
+
+A Mentoria e a Central passam a aceitar autorizações distintas do Hub, com preservação dos perfis e históricos locais. A Central continua processando tickets e integrações. Ativação e troca de senha ficam na área de acesso do Hub. Consulte os fluxos de uso e o guia de operação para a configuração e os testes pendentes.

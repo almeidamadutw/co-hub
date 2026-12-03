@@ -6,7 +6,7 @@ export function alphabeticalSupportOptions(options: Record<string, string>) {
 }
 
 export const centralSystems = {
-  "cc-one": "CEO Club One",
+  "cc-one": "CEO Club Hub",
   mentoria: "CEO Club Mentoria",
   avera: "AVERA · CRM",
   nezva: "NEZVA · ADM",
@@ -66,6 +66,7 @@ export type CentralTicket = Pick<Ticket, "id" | "usuario_id" | "nome_usuario" | 
   sistema: CentralSystem;
   unidade: CentralUnit | null;
   etapa: CentralStage;
+  hub_login_alvo?: string | null;
   identidade_verificada: boolean;
   legado: boolean;
   encaminhado_em: string | null;
