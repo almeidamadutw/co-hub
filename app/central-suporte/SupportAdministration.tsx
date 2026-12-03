@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  centralSystems, centralUnits, ticketReference, type CentralSystem, type CentralUnit,
+  alphabeticalSupportOptions, centralSystems, centralUnits, ticketReference, type CentralSystem, type CentralUnit,
 } from "@/utils/centralSuporte";
 import shared from "./central-support.module.css";
 import styles from "./support-administration.module.css";
@@ -558,10 +558,10 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
           setSystem(next);
           setUnit(next === "mentoria" || next === "cc-one" ? "mentoria" : unit === "mentoria" ? "sorocaba" : unit);
         }}>
-          {Object.entries(centralSystems).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+        {alphabeticalSupportOptions(centralSystems).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
         <label className={shared.field}><span>Unidade</span><select disabled={busy || fixedUnit} value={unit} onChange={(event) => setUnit(event.target.value as CentralUnit)}>
-          {Object.entries(fixedUnit ? { mentoria: centralUnits.mentoria } : clinicUnits).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+        {alphabeticalSupportOptions(fixedUnit ? { mentoria: centralUnits.mentoria } : clinicUnits).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
       </div>
     </header>

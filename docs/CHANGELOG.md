@@ -2,7 +2,7 @@
 
 ## 2026-12-03 — Ordenação na Central de Suporte
 
-- Os seletores de sistema, unidade e tipo de pedido exibem os nomes de A a Z no formulário e nos filtros.
+- Os seletores de sistema, unidade e tipo de pedido exibem os nomes de A a Z no formulário e nos filtros. **Gerenciar acessos** e **Integrações** também exibem sistema e unidade de A a Z.
 
 ## 2026-12-02 — Administração na Central de Suporte
 

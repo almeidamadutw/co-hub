@@ -65,4 +65,4 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 
 A aba **Acessos** reúne pedidos de novo acesso, ativação, desativação, alteração de senha, emissão de código e mudança de perfil ou unidade. Filtros por sistema, unidade, etapa, tipo de pedido, prioridade e identidade ajudam a localizar a solicitação. A Central mantém a conversa, a etapa atual, o autor das movimentações, as datas e o histórico de aprovação e execução. A equipe autorizada pode consultar o comprovante.
 
-Os seletores de sistema, unidade e tipo de pedido exibem os rótulos de A a Z no formulário e nos filtros.
+Os seletores de sistema, unidade e tipo de pedido exibem os rótulos de A a Z no formulário e nos filtros. As abas administrativas seguem a mesma ordem nos seletores de sistema e unidade.

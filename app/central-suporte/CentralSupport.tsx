@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/utils/supabase";
 import {
-  centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory,
+  alphabeticalSupportOptions, centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory,
   notificationLabels, ticketReference,
   type CentralAction, type CentralCategory, type CentralEvent, type CentralMessage,
   type CentralNotification, type CentralRole, type CentralSystem, type CentralTicket, type CentralTicketSummary, type CentralUnit,
@@ -73,8 +73,7 @@ function describe(error: unknown) {
 function SelectField({ label, name, value, onChange, options, placeholder, required, id, alphabetical = false }: {
   label: string; name: string; value?: string; onChange?: (value: string) => void; options: Record<string, string>; placeholder: string; required?: boolean; id?: string; alphabetical?: boolean;
 }) {
-  const entries = Object.entries(options);
-  if (alphabetical) entries.sort(([, first], [, second]) => first.localeCompare(second, "pt-BR", { sensitivity: "base" }));
+  const entries = alphabetical ? alphabeticalSupportOptions(options) : Object.entries(options);
   return <label className={styles.field} htmlFor={id}>
     <span>{label}</span>
     <select id={id} name={name} value={onChange ? value : undefined} defaultValue={onChange ? undefined : value ?? ""}

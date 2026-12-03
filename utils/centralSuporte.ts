@@ -1,5 +1,10 @@
 import type { MensagemTicket, Ticket } from "@/utils/tickets";
 
+export function alphabeticalSupportOptions(options: Record<string, string>) {
+  return Object.entries(options).sort(([, first], [, second]) =>
+    first.localeCompare(second, "pt-BR", { sensitivity: "base" }));
+}
+
 export const centralSystems = {
   "cc-one": "CEO Club One",
   mentoria: "CEO Club Mentoria",
