@@ -9,5 +9,5 @@ export function emailDoLogin(login: string) {
 }
 
 export function loginVisivel(email: string | null | undefined) {
-  return (email ?? "").toLowerCase().replace(dominio + sufixoInterno, dominio);
+  return (email ?? "").toLowerCase().replace(dominio + sufixoInterno, dominio).replace(/@ceoclubhub\.invalid$/, "@ceoclubhub");
 }

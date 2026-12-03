@@ -979,12 +979,13 @@ export async function GET(request: NextRequest) {
       pastasQuery = pastasQuery.eq("visibilidade", "publica");
     }
 
-    const perfisQuery = supabaseAdmin()
+    let perfisQuery = supabaseAdmin()
       .from("profiles")
       .select("id, nome, email, status")
       .eq("role", "mentorado")
       .is("excluido_em", null)
       .order("nome", { ascending: true });
+    if (process.env.CEO_HUB_ORIGIN) perfisQuery = perfisQuery.eq("hub_central_only", false);
 
     const [arquivosResult, pastasResult, perfisResult, materiaisAulas] =
       await Promise.all([

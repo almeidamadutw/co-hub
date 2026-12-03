@@ -9,7 +9,7 @@ import {
   sincronizarUsuarioComSessao,
   User,
 } from "@/utils/auth";
-import { supabase } from "@/utils/supabase";
+import { appSession } from "@/utils/supabase";
 
 type TipoPergunta =
   | "multipla_escolha"
@@ -110,7 +110,7 @@ function respostaEstaPreenchida(
 }
 
 async function obterTokenSessao() {
-  const { data } = await supabase.auth.getSession();
+  const { data } = await appSession();
   return data.session?.access_token ?? "";
 }
 

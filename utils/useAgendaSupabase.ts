@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/utils/supabase";
+import { supabase, appUser } from "@/utils/supabase";
 
 export type StatusAgenda =
   | "Confirmada"
@@ -83,7 +83,7 @@ export function useAgendaSupabase() {
   async function criarEvento(evento: NovoEventoAgenda) {
     setErro("");
 
-    const { data: authData } = await supabase.auth.getUser();
+    const { data: authData } = await appUser();
 
     const { error } = await supabase.from("agenda_eventos").insert({
       mentorado_id: evento.mentorado_id,

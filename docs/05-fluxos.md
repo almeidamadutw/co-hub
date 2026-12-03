@@ -60,3 +60,9 @@ Ative os avisos do navegador na Central se quiser receber uma notificação do s
 3. Confirme a emissão e copie o código exibido. O código é temporário e não fica gravado no histórico de tela. Um código novo pode invalidar o anterior.
 4. Oriente a pessoa a abrir **Ativar ou recuperar acesso → Já tenho um código**, informar o login `nome@ceoclubmentoria` e definir uma senha.
 5. Se a conta estiver **Pendente**, **Inativa** ou sem login, salve o status **Ativo** antes de emitir o código. A área de **Reset de senha** permanece acessível para operações de suporte.
+
+### Acesso pela área do CEO Club Hub
+
+Com o Hub habilitado, abra a Mentoria pela barra de aplicativos. O vínculo usa o UUID do perfil existente e preserva módulos, progresso, atendimento e permissões. Os quatro perfis da Mentoria continuam disponíveis. Para solicitar uma nova senha, abra **Esqueci a senha** na área de acesso do Hub. A administração de tickets e integrações usa uma autorização independente para a Central.
+
+Em um cadastro novo, o suporte pode escolher a criação de perfil ao conceder acesso. Na primeira entrada, o próprio aplicativo provisiona o cadastro local. Isso vale para mentor, mentorado, financeiro e solicitantes de chamados. Suporte e aprovação exigem uma conta existente verificada. A Mentoria e a Central compartilham o UUID quando os dois acessos pertencem à mesma pessoa. O acesso exclusivo a chamados não libera a Mentoria.

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {hubMode} from "@/utils/hubBrowser";
 import { supabase } from "@/utils/supabase";
 import {
   limparUsuarioLogado,
@@ -45,7 +46,12 @@ export default function AuthSessionSync() {
       }
     }
 
+    if (hubMode && !rotaProtegida(pathname)) return;
     void validarSessao();
+    if (hubMode) {
+      window.addEventListener("focus",validarSessao);
+      return () => { componenteAtivo=false; window.removeEventListener("focus",validarSessao); };
+    }
 
     const {
       data: { subscription },

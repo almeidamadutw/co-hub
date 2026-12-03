@@ -58,6 +58,7 @@ const tamanhoMaximo = 3 * 1024 * 1024;
 const categoriasCodigo = new Set(["alteracao_senha", "codigo", "acesso", "ativacao_acesso"]);
 
 type TicketDetailProps = {
+  hubOrigin?: string;
   ticket: CentralTicket;
   events: CentralEvent[];
   messages: CentralMessage[];
@@ -74,7 +75,7 @@ export function TicketDetail(props: TicketDetailProps) {
 export default TicketDetail;
 
 function ConteudoTicket({
-  ticket, events, messages, role, approverConfigured, onAction, onOpenProof,
+  ticket, events, messages, role, approverConfigured, onAction, onOpenProof, hubOrigin,
 }: TicketDetailProps) {
   const detalheId = useId();
   const [formulario, setFormulario] = useState<"deny" | "complete" | null>(null);
@@ -105,14 +106,16 @@ function ConteudoTicket({
   const accessTab = isAccessCategory(ticket.categoria) ? "gerenciar-acessos" : "integracoes";
   const canManage = podeConcluir && Boolean(ticket.unidade) &&
     (accessTab === "gerenciar-acessos" || ["mudanca", "bug", "problema_tecnico"].includes(String(ticket.categoria)));
-  const adminLink = "/central-suporte?" + new URLSearchParams({
+  const externalAdmin = hubOrigin && accessTab === "gerenciar-acessos";
+  const adminLink = (externalAdmin ? new URL("/suporte/", hubOrigin).href : hubOrigin ? "/central-suporte/interna" : "/central-suporte") + "?" + new URLSearchParams({
+    ...(ticket.hub_login_alvo ? { usuario: ticket.hub_login_alvo } : {}),
     aba: accessTab, sistema: ticket.sistema, unidade: ticket.unidade ?? "", ticket: ticket.id,
   });
-  const podeAbrirEmissao = podeConcluir && ticket.sistema === "mentoria" &&
+  const podeAbrirEmissao = !hubOrigin && podeConcluir && ticket.sistema === "mentoria" &&
     categoria && categoriasCodigo.has(categoria);
 
   async function copiarLinkAprovacao() {
-    const link = new URL("/central-suporte", window.location.origin);
+    const link = new URL(hubOrigin ? "/suporte/" : "/central-suporte", hubOrigin || window.location.origin);
     link.searchParams.set("ticket", ticket.id);
     try {
       await navigator.clipboard.writeText(link.href);
@@ -220,7 +223,8 @@ function ConteudoTicket({
       <div className={styles.body}>
         <dl className={styles.facts}>
           <div><dt>Sistema</dt><dd>{centralSystems[ticket.sistema]}</dd></div>
-          {ticket.unidade && <div><dt>Unidade</dt><dd>{centralUnits[ticket.unidade]}</dd></div>}
+          {ticket.unidade && <div><dt>Unidade</dt><dd>{ticket.sistema === "cc-one" && ticket.unidade === "mentoria" ? "Hub · todas as unidades" : centralUnits[ticket.unidade]}</dd></div>}
+          {ticket.hub_login_alvo && <div><dt>Login solicitado</dt><dd>{ticket.hub_login_alvo}</dd></div>}
           <div><dt>Pedido</dt><dd>{categoriaLabel}</dd></div>
           {equipe && <div><dt>Prioridade</dt><dd>{nomePrioridadeTicket(ticket.prioridade)}</dd></div>}
           {equipe && ticket.responsavel_nome && <div><dt>Responsável</dt><dd>{ticket.responsavel_nome}</dd></div>}
@@ -238,7 +242,7 @@ function ConteudoTicket({
 
         {erro && <p className={styles.error} role="alert">{erro}</p>}
         {canManage && <div className={styles.actions}>
-          <Link className={styles.secondary} href={adminLink}>
+          <Link className={styles.secondary} href={adminLink} target={externalAdmin ? "_top" : undefined}>
             {accessTab === "gerenciar-acessos" ? "Gerenciar acesso deste chamado" : "Abrir integrações deste chamado"}
           </Link>
         </div>}
@@ -265,14 +269,14 @@ function ConteudoTicket({
               <div className={styles.actions}>
                 {podeDecidir && (
                   <>
-                    <button
+                    {!(ticket.hub_login_alvo && suporte) && <button
                       type="button"
                       className={styles.primary}
                       disabled={pendente}
                       onClick={() => void executar(() => onAction("approve"))}
                     >
                       Aprovar
-                    </button>
+                    </button>}
                     {suporte && (
                       <button
                         type="button"

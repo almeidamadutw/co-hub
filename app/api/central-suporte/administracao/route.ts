@@ -167,6 +167,15 @@ function safeMetadata(body: AdminData) {
 async function readAdmin(system: CentralSystem, unit: CentralUnit, section: AdminSection, actorId: string): Promise<AdminResult | null> {
   if (system === "mentoria" || system === "cc-one") {
     if (section === "accounts" && system === "mentoria") return mentoriaAccounts();
+    if (section === "accounts" && system === "cc-one" && process.env.CEO_HUB_ORIGIN) {
+      const { data, error } = await criarClienteAdmin().rpc("hub_list_central_profiles");
+      if (error) return errorResult("Não foi possível consultar os perfis da Central.", 503);
+      const accounts = (data ?? []).map((p: { id: string; name: string; email: string; role: string }) => ({
+        id: p.id, name: p.name, email: p.email, role: p.role, unit: "mentoria", status: "active"
+      }));
+      const roles = [{ value: "support", label: "Suporte" }, { value: "approver", label: "Aprovação" }, { value: "requester", label: "Solicitante" }];
+      return { success: true, definitive: true, status: 200, body: { accounts, roles, accountScope: "tenant", capabilities: [] } };
+    }
     return { success: true, definitive: true, status: 200, body: {
       integrations: section === "integrations" ? localIntegrations(system) : [], capabilities: [],
     } };
@@ -250,6 +259,9 @@ export async function POST(req: NextRequest) {
   const system = parseSystem(body.system);
   const unit = parseUnit(body.unit);
   const action = body.action;
+  if (process.env.CEO_HUB_ORIGIN && typeof action === "string" && action.startsWith("account.")) {
+    return json({ error: "Gerencie contas, permissões e códigos pela área de acessos do CEO Club Hub." }, 409);
+  }
   const ticketId = body.ticketId;
   const data = record(body.data);
   if (!system || !unit || !allowedUnit(system, unit) || !isAdminAction(action) || !isTicketId(ticketId)) {

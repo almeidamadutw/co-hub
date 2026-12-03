@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const value = process.env.CEO_HUB_ORIGIN;
+    if (!value) return [];
+    const origin = new URL(value).origin;
+    return [{source:"/:path*", headers:[
+      {key:"Content-Security-Policy",value:"frame-ancestors 'self' " + origin},
+      {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},
+    ]}];
+  },
+  env: { NEXT_PUBLIC_CEO_HUB_MODE: String(Boolean(process.env.CEO_HUB_ORIGIN)) },
   async redirects() {
     return [
       { source: "/mentorado/suporte", destination: "/central-suporte", permanent: false },

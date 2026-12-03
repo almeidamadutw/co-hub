@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { hubBrowserSession, hubMode } from "@/utils/hubBrowser";
 import { supabase } from "@/utils/supabase";
 import {
   alphabeticalSupportOptions, centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory,
@@ -15,7 +16,7 @@ import SupportAdministration from "./SupportAdministration";
 import styles from "./central-support.module.css";
 
 const api = "/api/central-suporte";
-const baseTitle = "Central de Suporte | CEO Club One";
+const baseTitle = "Central de Suporte | CEO Club Hub";
 const timeFormat = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
 const pages = {
   chamados: "Chamados", acessos: "Pedidos de acesso", aprovacoes: "Aprovações",
@@ -25,6 +26,7 @@ const priorities = { baixa: "Baixa", media: "Média", alta: "Alta", urgente: "Ur
 type Tab = keyof typeof pages;
 type Details = { ticket: CentralTicket; events: CentralEvent[]; messages: CentralMessage[] };
 type Initial = {
+  hubOrigin?: string;
   initialSystem?: CentralSystem;
   initialUnit?: CentralUnit;
   initialCategory?: CentralCategory;
@@ -92,7 +94,7 @@ function FormCard({ initial, guest, onSend, onClose }: {
   const [created, setCreated] = useState("");
   const [category, setCategory] = useState<CentralCategory | "">(initial.initialCategory ?? "");
   const [origin, setOrigin] = useState<CentralSystem | "">(initial.initialSystem ?? "");
-  const [unit, setUnit] = useState<CentralUnit | "">(initial.initialUnit ?? (initial.initialSystem === "mentoria" ? "mentoria" : ""));
+  const [unit, setUnit] = useState<CentralUnit | "">(initial.initialUnit ?? (initial.initialSystem === "mentoria" || initial.initialSystem === "cc-one" ? "mentoria" : ""));
   const attempt = useRef<{ body: string; key: string } | null>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -132,14 +134,19 @@ function FormCard({ initial, guest, onSend, onClose }: {
       <div className={styles.formGrid}>
         <SelectField label="Sistema" name="sistema" value={origin} onChange={(value) => {
           setOrigin(value as CentralSystem);
-          if (value === "mentoria") setUnit("mentoria");
+          if (value === "mentoria" || value === "cc-one") setUnit("mentoria");
           else if (unit === "mentoria") setUnit("");
         }} options={centralSystems} placeholder="Selecione" required alphabetical />
         <SelectField label="Unidade" name="unidade" value={unit} onChange={(value) => setUnit(value as CentralUnit)}
-          options={centralUnits} placeholder="Selecione" required alphabetical />
+          options={origin === "cc-one" ? { ...centralUnits, mentoria: "Hub · todas as unidades" } : centralUnits} placeholder="Selecione" required alphabetical />
       </div>
       <SelectField label="Tipo de pedido" name="categoria" value={category} onChange={(value) => setCategory(value as CentralCategory)}
         options={centralCategories} placeholder="Selecione" required alphabetical />
+      {initial.hubOrigin && origin === "cc-one" && isAccessCategory(category) &&
+        <label className={styles.field}><span>Usuário do Hub para este pedido</span>
+          <input autoComplete="off" autoCapitalize="none" spellCheck={false} name="hub_login_alvo"
+            placeholder="nome@ceoclubhub" maxLength={58} required />
+        </label>}
       {guest && isMentoriaCodeCategory(origin, category) && <label className={styles.field}><span>Login da Mentoria</span>
         <input name="login_alvo" autoCapitalize="none" autoComplete="username" placeholder="nome@ceoclubmentoria" maxLength={84} required />
       </label>}
@@ -199,6 +206,13 @@ export default function CentralSupport(initial: Initial) {
       setSession((current) => current?.token === auth?.access_token && current?.id === nextId
         ? current : auth ? { token: auth.access_token, id: auth.user.id } : null);
     };
+    if (hubMode) {
+      const refresh = () => { void hubBrowserSession("central").then(apply).catch(() => apply(null)); };
+      if (window.location.pathname.endsWith("/publico")) { apply(null); return; }
+      refresh();
+      window.addEventListener("focus",refresh);
+      return () => { active = false; window.removeEventListener("focus",refresh); };
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_, auth) => apply(auth));
     void supabase.auth.getSession().then(({ data }) => apply(data.session)).catch(() => apply(null));
     return () => { active = false; subscription.unsubscribe(); };
@@ -304,6 +318,10 @@ export default function CentralSupport(initial: Initial) {
   }
 
   function changeTab(next: Tab) {
+    if (next === "gerenciar-acessos" && initial.hubOrigin) {
+      window.open(new URL("/suporte/?aba=gerenciar-acessos", initial.hubOrigin).href, "_top");
+      return;
+    }
     if (next === tab) return;
     setPage(1);
     setLoading(true);
@@ -373,7 +391,8 @@ export default function CentralSupport(initial: Initial) {
 
   const split = typeof window === "undefined" ? "" : window.location.search;
   const loginReturn = "/central-suporte" + (selected && !split ? "?ticket=" + selected : split);
-  const login = "/login?retorno=" + encodeURIComponent(loginReturn);
+  const login = initial.hubOrigin ? new URL("/acesso/?next=" + encodeURIComponent("/suporte/" + (selected ? "?ticket=" + selected : "")), initial.hubOrigin).href
+    : "/login?retorno=" + encodeURIComponent(loginReturn);
   const isStaff = view?.role === "support" || view?.role === "approver";
   const adminSection = tab === "gerenciar-acessos" ? "accounts" : tab === "integracoes" ? "integrations" : null;
   const navigation: Tab[] = view?.role === "support"
@@ -385,9 +404,9 @@ export default function CentralSupport(initial: Initial) {
   return <main className={styles.root}>
     <header className={styles.top}>
       <div className={styles.topInner}>
-        <Link href="/central-suporte" className={styles.brand}>
+        <Link href={initial.hubOrigin ? new URL("/suporte/", initial.hubOrigin).href : "/central-suporte"} target={initial.hubOrigin ? "_top" : undefined} className={styles.brand}>
           <Image src="/images/logo.jpeg" alt="" width={44} height={44} className={styles.logo} />
-          <span>CEO Club <strong>One</strong></span>
+          <span>CEO Club <strong>Hub</strong></span>
         </Link>
         <div className={styles.topActions}>
           {isStaff && <div className={styles.notificationWrap}>
@@ -409,8 +428,8 @@ export default function CentralSupport(initial: Initial) {
               </button>)}
             </section>}
           </div>}
-          {session === null && <Link className={styles.login} href={login}>Entrar</Link>}
-          {session && <Link className={styles.login} href="/login">Minha área</Link>}
+          {session === null && <Link className={styles.login} href={login} target={initial.hubOrigin ? "_top" : undefined}>Entrar</Link>}
+          {session && <Link className={styles.login} href={initial.hubOrigin ? new URL("/acesso/", initial.hubOrigin).href : "/login"} target={initial.hubOrigin ? "_top" : undefined}>Minha área</Link>}
         </div>
       </div>
     </header>
@@ -423,11 +442,11 @@ export default function CentralSupport(initial: Initial) {
       {session === undefined ? <p className={styles.hint} role="status">Verificando sua sessão…</p> : session === null ? (
         <div className={styles.guest}>
           {initial.initialTicket || adminSection ? <Empty icon="shield"><h2>{adminSection ? "Entre com seu acesso de suporte" : "Entre para ver o chamado"}</h2>
-            <p>{adminSection ? "A gestão de contas e integrações está disponível para a equipe de suporte." : "A decisão e o histórico ficam disponíveis para a conta autorizada."}</p><Link className={styles.primary} href={login}>{adminSection ? "Entrar na Central" : "Entrar e abrir chamado"}</Link></Empty> :
+            <p>{adminSection ? "A gestão de contas e integrações está disponível para a equipe de suporte." : "A decisão e o histórico ficam disponíveis para a conta autorizada."}</p><Link className={styles.primary} href={login} target={initial.hubOrigin ? "_top" : undefined}>{adminSection ? "Entrar na Central" : "Entrar e abrir chamado"}</Link></Empty> :
             <><FormCard initial={initial} guest onSend={create} /><aside className={styles.guestAside}>
-              <Icon name="key" /><h2>Já tem conta na Mentoria?</h2>
+              <Icon name="key" /><h2>Já tem uma conta?</h2>
               <p>Entre para acompanhar seus chamados e conversar com o suporte.</p>
-              <Link className={styles.outline} href={login}>Entrar na minha conta</Link>
+              <Link className={styles.outline} href={login} target={initial.hubOrigin ? "_top" : undefined}>Entrar na minha conta</Link>
               {initial.initialSystem === "mentoria" && <Link className={styles.textButton} href="/esqueci-senha">Já recebi meu código</Link>}
             </aside></>}
         </div>
@@ -441,7 +460,7 @@ export default function CentralSupport(initial: Initial) {
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {adminSection ? (view?.role === "support"
-            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} />
+            ? <SupportAdministration hubOrigin={initial.hubOrigin} key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} />
             : <Empty icon="shield">
               <h2>{loading ? "Verificando permissões…" : "Área de suporte"}</h2>
               {listError ? <><p role="alert">{listError}</p><button className={styles.textButton} onClick={() => void refreshList()}>Tentar novamente</button></> :
@@ -491,7 +510,7 @@ export default function CentralSupport(initial: Initial) {
             <div className={styles.detail} ref={detailPanel}>
               {showForm ? <FormCard key="signed-in" initial={initial} guest={false} onSend={create} onClose={() => setShowForm(false)} /> :
                 selected ? (detailError ? <Empty><h2>Chamado indisponível</h2><p role="alert">{detailError}</p></Empty> :
-                  current && view ? <TicketDetail key={selected} ticket={current.ticket} events={current.events} messages={current.messages} role={view.role}
+                  current && view ? <TicketDetail hubOrigin={initial.hubOrigin} key={selected} ticket={current.ticket} events={current.events} messages={current.messages} role={view.role}
                     approverConfigured={view.approverConfigured} onAction={ticketAction} onOpenProof={openProof} /> :
                     <Empty><p role="status">Carregando chamado…</p></Empty>) :
                 <Empty><h2>Selecione um chamado</h2><p>Veja os detalhes, a etapa atual e o histórico.</p></Empty>}

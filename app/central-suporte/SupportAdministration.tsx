@@ -325,7 +325,8 @@ function AccountEditor({ account, registration, data, busy, mutate, preferredTic
   </section>;
 }
 
-function AccountsPanel({ data, busy, mutate, preferredTicket, initialSearch }: {
+function AccountsPanel({ data, busy, mutate, preferredTicket, initialSearch, onChoose }: {
+  onChoose?: (account: Account) => void;
   data: AdministrationData; busy: boolean; mutate: Mutate; preferredTicket?: string; initialSearch?: string;
 }) {
   const [search, setSearch] = useState(initialSearch ?? "");
@@ -345,7 +346,7 @@ function AccountsPanel({ data, busy, mutate, preferredTicket, initialSearch }: {
     <section className={styles.panel}>
       <header className={styles.panelHeader}>
         <div><h3>Contas</h3><p>{data.accountScope === "tenant" ? "Os acessos deste sistema são compartilhados entre as unidades." : `${accounts.length} ${accounts.length === 1 ? "conta nesta unidade" : "contas nesta unidade"}`}</p></div>
-        {(data.capabilities ?? []).includes("account.create") && <button
+        {!onChoose && (data.capabilities ?? []).includes("account.create") && <button
           type="button" className={shared.primary} disabled={busy} onClick={() => setSelection("new")}
         >Nova conta</button>}
       </header>
@@ -365,7 +366,7 @@ function AccountsPanel({ data, busy, mutate, preferredTicket, initialSearch }: {
           <td><strong>{account.name || account.email}</strong><small>{[account.email, unitLabel(account.unit)].filter(Boolean).join(" · ")}</small></td>
           <td>{label(roles, account.role)}</td>
           <td><span className={styles.status} data-status={account.status}>{label(statuses, account.status)}</span></td>
-          <td><button type="button" className={shared.outline} disabled={busy} onClick={() => setSelection(account.id)} aria-label={`Gerenciar ${account.name || account.email}`}>Gerenciar</button></td>
+          <td><button type="button" className={shared.outline} disabled={busy} onClick={() => onChoose ? onChoose(account) : setSelection(account.id)} aria-label={`${onChoose ? "Selecionar" : "Gerenciar"} ${account.name || account.email}`}>{onChoose ? "Vincular ao Hub" : "Gerenciar"}</button></td>
         </tr>)}</tbody>
       </table></div> : <p className={styles.empty} role="status">Nenhuma conta encontrada com esses filtros.</p>}
     </section>
@@ -471,7 +472,8 @@ function IntegrationCard({ integration, data, busy, mutate, preferredTicket }: {
   </section>;
 }
 
-function ScopeAdministration({ section, system, unit, token, onBusy, preferredTicket, initialSearch }: {
+function ScopeAdministration({ section, system, unit, token, onBusy, preferredTicket, initialSearch, hubOrigin }: {
+  hubOrigin?: string;
   section: AdministrationSection; system: CentralSystem; unit: CentralUnit; token: string;
   onBusy: (busy: boolean) => void; preferredTicket?: string; initialSearch?: string;
 }) {
@@ -528,6 +530,10 @@ function ScopeAdministration({ section, system, unit, token, onBusy, preferredTi
   return <>
     {fetchError && <p role="alert" className={`${shared.error} ${styles.refreshError}`}>{fetchError}</p>}
     {section === "accounts" ? <AccountsPanel data={data} busy={busy} mutate={mutate}
+      onChoose={hubOrigin ? (account) => {
+        window.parent.postMessage({ type: "ceoclubhub:profile", app: system === "lyrva" ? "lyvra" : system === "cc-one" ? "central" : system,
+          subject: account.id, name: account.name || account.email, role: account.role, unit: account.unit || unit }, hubOrigin);
+      } : undefined}
       preferredTicket={preferredTicket} initialSearch={initialSearch} /> :
       data.integrations?.length ? <div className={styles.integrations}>{data.integrations.map((item) => <IntegrationCard
         key={item.id} integration={item} data={data} busy={busy} mutate={mutate} preferredTicket={preferredTicket}
@@ -535,7 +541,8 @@ function ScopeAdministration({ section, system, unit, token, onBusy, preferredTi
   </>;
 }
 
-export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket, initialSearch }: {
+export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket, initialSearch, hubOrigin }: {
+  hubOrigin?: string;
   section: AdministrationSection; token: string; initialSystem?: CentralSystem; initialUnit?: CentralUnit; initialTicket?: string;
   initialSearch?: string;
 }) {
@@ -549,8 +556,8 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
   return <section className={styles.root}>
     <header className={`${styles.panel} ${styles.toolbar}`}>
       <div className={styles.intro}>
-        <h2>{section === "accounts" ? "Gerenciar acessos" : "Integrações"}</h2>
-        <p>{section === "accounts" ? "Gerencie contas, permissões e códigos de acesso por sistema." : "Confira o estado das conexões e execute alterações aprovadas."}</p>
+        <h2>{section === "accounts" ? hubOrigin ? "Vincular perfil existente" : "Gerenciar acessos" : "Integrações"}</h2>
+        <p>{section === "accounts" ? hubOrigin ? "Selecione a conta usada por esta pessoa no aplicativo." : "Gerencie contas, permissões e códigos de acesso por sistema." : "Confira o estado das conexões e execute alterações aprovadas."}</p>
       </div>
       <div className={styles.scope}>
         <label className={shared.field}><span>Sistema</span><select disabled={busy} value={system} onChange={(event) => {
@@ -565,7 +572,7 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
         </select></label>
       </div>
     </header>
-    <ScopeAdministration key={`${section}:${system}:${unit}`} section={section} system={system} unit={unit} token={token}
+    <ScopeAdministration hubOrigin={hubOrigin} key={`${section}:${system}:${unit}`} section={section} system={system} unit={unit} token={token}
       onBusy={setBusy} preferredTicket={initialTicket} initialSearch={initialSearch} />
     <p className={styles.footer}>Após executar a mudança, registre o comprovante no chamado da Central. {initialTicket ?
       <Link href={`/central-suporte?ticket=${encodeURIComponent(initialTicket)}`}>Voltar ao chamado</Link> :

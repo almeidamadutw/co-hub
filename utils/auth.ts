@@ -1,5 +1,6 @@
+import {hubMode} from "./hubBrowser";
 import { User, UserRole } from "@/data/users";
-import { supabase } from "@/utils/supabase";
+import { supabase, appUser } from "@/utils/supabase";
 import {
   definirPersistenciaSessao,
   sessaoDevePersistir,
@@ -63,6 +64,10 @@ export function limparUsuarioLogado() {
 
 export async function logoutUsuario() {
   limparUsuarioLogado();
+  if (hubMode) {
+    await fetch("/api/hub/session",{method:"DELETE",credentials:"same-origin"});
+    return;
+  }
 
   try {
     const { error } = await supabase.auth.signOut({ scope: "local" });
@@ -78,7 +83,7 @@ export async function logoutUsuario() {
 export async function sincronizarUsuarioComSessao(): Promise<User | null> {
   if (typeof window === "undefined") return null;
 
-  const { data: authData, error: authError } = await supabase.auth.getUser();
+  const { data: authData, error: authError } = await appUser();
 
   if (authError || !authData.user) {
     limparUsuarioLogado();
