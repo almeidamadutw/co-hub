@@ -2,6 +2,7 @@
 
 | Tema | Estado da documentação | Ação |
 | --- | --- | --- |
+| Seletores da Central de Suporte | Ordenação de sistema, unidade e tipo de pedido implementada e verificada com dados fictícios | Conferir os filtros da fila ao entrar com o perfil de suporte. |
 | Abertura do painel do mentorado | Leituras independentes iniciadas em paralelo | Medir a abertura no navegador com sessão autenticada e conferir os blocos do painel. |
 | Inventário integral de tabelas e políticas RLS | Parcial, migrações disponíveis | Gerar catálogo de dados e permissões por tabela antes de mudanças sensíveis |
 | Homologação de cada rota por perfil | Não executada nesta revisão | Validar com contas de teste no ambiente |

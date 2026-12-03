@@ -59,6 +59,8 @@ Confirmar build, migrações, variáveis e estado do deploy no provedor real. N�
 
 Se os avisos do WhatsApp precisarem ser pausados, desative a configuração de envio no servidor. Antes de reativar, revise os registros pendentes. Em rollback de interface, preserve os tickets, o histórico e os comprovantes no banco.
 
+A verificação local dos seletores com dados fictícios confirmou a ordem de A a Z, o rótulo inicial de cada campo e a sequência das opções de etapa e prioridade.
+
 Na revisão local, build do Next.js, TypeScript e lint direcionado passaram. Testes em PostgreSQL isolado verificaram preservação do histórico, permissões por perfil, aprovação, negativa, comprovação privada, limites e reenvio do formulário público e reprocessamento da fila. Em Chromium com contas e chamados fictícios, foram conferidos o pedido aberto sem sessão, os filtros de Acessos, o encaminhamento, o link que retorna ao chamado após o login, a aprovação e a comprovação. A entrega real de avisos e a homologação no ambiente da clínica permanecem pendentes.
 
 No Storage gerenciado, o executor da migração pode não ser dono de `storage.objects`. Nesse caso, a criação do bucket privado só prossegue com RLS ativo e com as políticas permissivas de biblioteca e materiais verificadas pela migração. Acesso aos comprovantes é feito no servidor. Revise essas políticas antes de ampliar o acesso a novos buckets.

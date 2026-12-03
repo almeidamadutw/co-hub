@@ -70,15 +70,17 @@ function describe(error: unknown) {
   return error instanceof Error ? error.message : "Não foi possível concluir a solicitação.";
 }
 
-function SelectField({ label, name, value, onChange, options, placeholder, required, id }: {
-  label: string; name: string; value?: string; onChange?: (value: string) => void; options: Record<string, string>; placeholder: string; required?: boolean; id?: string;
+function SelectField({ label, name, value, onChange, options, placeholder, required, id, alphabetical = false }: {
+  label: string; name: string; value?: string; onChange?: (value: string) => void; options: Record<string, string>; placeholder: string; required?: boolean; id?: string; alphabetical?: boolean;
 }) {
+  const entries = Object.entries(options);
+  if (alphabetical) entries.sort(([, first], [, second]) => first.localeCompare(second, "pt-BR", { sensitivity: "base" }));
   return <label className={styles.field} htmlFor={id}>
     <span>{label}</span>
     <select id={id} name={name} value={onChange ? value : undefined} defaultValue={onChange ? undefined : value ?? ""}
       onChange={onChange ? (event) => onChange(event.target.value) : undefined} required={required}>
       <option value="">{placeholder}</option>
-      {Object.entries(options).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      {entries.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
     </select>
   </label>;
 }
@@ -133,12 +135,12 @@ function FormCard({ initial, guest, onSend, onClose }: {
           setOrigin(value as CentralSystem);
           if (value === "mentoria") setUnit("mentoria");
           else if (unit === "mentoria") setUnit("");
-        }} options={centralSystems} placeholder="Selecione" required />
+        }} options={centralSystems} placeholder="Selecione" required alphabetical />
         <SelectField label="Unidade" name="unidade" value={unit} onChange={(value) => setUnit(value as CentralUnit)}
-          options={centralUnits} placeholder="Selecione" required />
+          options={centralUnits} placeholder="Selecione" required alphabetical />
       </div>
       <SelectField label="Tipo de pedido" name="categoria" value={category} onChange={(value) => setCategory(value as CentralCategory)}
-        options={centralCategories} placeholder="Selecione" required />
+        options={centralCategories} placeholder="Selecione" required alphabetical />
       {guest && isMentoriaCodeCategory(origin, category) && <label className={styles.field}><span>Login da Mentoria</span>
         <input name="login_alvo" autoCapitalize="none" autoComplete="username" placeholder="nome@ceoclubmentoria" maxLength={84} required />
       </label>}
@@ -457,9 +459,9 @@ export default function CentralSupport(initial: Initial) {
                 <label className={styles.search}><Icon name="search" /><input type="search" aria-label="Buscar chamados" value={filters.busca}
                   placeholder="Buscar por assunto, nome ou e-mail" onChange={(event) => setFilter("busca", event.target.value)} /></label>
                 <div className={styles.filterGrid}>
-                  <SelectField label="Sistema" name="filtroSistema" value={filters.sistema} options={centralSystems} placeholder="Todos" onChange={(value) => setFilter("sistema", value)} />
-                  <SelectField label="Unidade" name="filtroUnidade" value={filters.unidade} options={centralUnits} placeholder="Todas" onChange={(value) => setFilter("unidade", value)} />
-                  <SelectField label="Tipo" name="filtroTipo" value={filters.categoria} options={tab === "acessos" ? accessCategories : centralCategories} placeholder="Todos" onChange={(value) => setFilter("categoria", value)} />
+                  <SelectField label="Sistema" name="filtroSistema" value={filters.sistema} options={centralSystems} placeholder="Todos" onChange={(value) => setFilter("sistema", value)} alphabetical />
+                  <SelectField label="Unidade" name="filtroUnidade" value={filters.unidade} options={centralUnits} placeholder="Todas" onChange={(value) => setFilter("unidade", value)} alphabetical />
+                  <SelectField label="Tipo" name="filtroTipo" value={filters.categoria} options={tab === "acessos" ? accessCategories : centralCategories} placeholder="Todos" onChange={(value) => setFilter("categoria", value)} alphabetical />
                   {tab !== "aprovacoes" && <SelectField label="Etapa" name="filtroEtapa" value={filters.etapa} options={centralStages} placeholder="Todas" onChange={(value) => setFilter("etapa", value)} />}
                   {isStaff && <SelectField label={tab === "acessos" ? "Identidade" : "Prioridade"} name="filtroAdicional"
                     value={tab === "acessos" ? filters.identidade : filters.prioridade}

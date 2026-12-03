@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-03 — Ordenação na Central de Suporte
+
+- Os seletores de sistema, unidade e tipo de pedido exibem os nomes de A a Z no formulário e nos filtros.
+
 ## 2026-12-02 — Administração na Central de Suporte
 
 - Adicionadas as abas de gestão de contas e integrações para o suporte. As alterações são vinculadas a chamados aprovados, com registro no histórico.
