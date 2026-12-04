@@ -37,7 +37,7 @@ const iconPaths: Record<string, string> = {
 };
 
 function itemIcon(href: string) {
-  const part = href.split("/").filter(Boolean).pop() || "dashboard";
+  const part = href.split("?")[0].split("/").filter(Boolean).pop() || "dashboard";
   if (part === "lista" || part === "mentorados" || part === "mentores") return iconPaths.usuarios;
   if (part === "reset-senha") return iconPaths.senha;
   if (part === "minha-conta") return iconPaths.conta;
@@ -88,7 +88,8 @@ export default function CeoSidebarFrame({
 
   function navigate(href: string) {
     setOpen(false);
-    onNavigate(href);
+    if (href.startsWith("https://")) window.location.assign(href);
+    else onNavigate(href);
   }
 
   function sidebarContent() {

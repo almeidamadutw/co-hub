@@ -1,5 +1,7 @@
 "use client";
 
+import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import MentoradoSidebar from "@/components/MentoradoSidebar";
@@ -379,7 +381,7 @@ export default function MentoradoPraticarPage() {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
-              onClick={() => router.push("/central-suporte")}
+              onClick={() => window.location.assign(mentoriaSupportUrl)}
               className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-sm sm:text-sm"
             >
               Suporte

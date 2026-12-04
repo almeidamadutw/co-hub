@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import CeoSidebarFrame, { type CeoNavigationItem } from "@/components/CeoSidebarFrame";
 import { logoutUsuario } from "@/utils/auth";
+import { centralHubSupportUrl, mentoriaSupportUrl } from "@/utils/centralHubUrl";
 
 type SidebarRole = "mentor" | "mentorado" | "financeiro" | "suporte";
 
@@ -22,7 +23,7 @@ const menusPorRole: Record<SidebarRole, CeoNavigationItem[]> = {
     { label: "Simulados", href: "/mentor/simulados" },
     { label: "Financeiro", href: "/mentor/financeiro" },
     { label: "Relatórios", href: "/mentor/relatorios" },
-    { label: "Suporte", href: "/central-suporte" },
+    { label: "Suporte no Hub", href: mentoriaSupportUrl },
     { label: "Minha conta", href: "/mentor/conta" },
   ],
   mentorado: [
@@ -33,23 +34,19 @@ const menusPorRole: Record<SidebarRole, CeoNavigationItem[]> = {
     { label: "Progresso", href: "/mentorado/progresso" },
     { label: "Financeiro", href: "/mentorado/financeiro" },
     { label: "Agenda", href: "/mentorado/agenda" },
-    { label: "Suporte", href: "/central-suporte" },
+    { label: "Suporte no Hub", href: mentoriaSupportUrl },
     { label: "Minha conta", href: "/mentorado/conta" },
   ],
   financeiro: [
     { label: "Dashboard", href: "/mentor/financeiro" },
     { label: "Cobranças", href: "/mentor/financeiro" },
     { label: "Relatórios", href: "/mentor/relatorios" },
-    { label: "Suporte", href: "/central-suporte" },
+    { label: "Suporte no Hub", href: mentoriaSupportUrl },
     { label: "Minha conta", href: "/mentor/conta" },
   ],
   suporte: [
-    { label: "Dashboard", href: "/suporte" },
-    { label: "Gerenciar acessos", href: "/central-suporte?aba=gerenciar-acessos&sistema=mentoria" },
-    { label: "Biblioteca", href: "/suporte/biblioteca" },
-    { label: "Financeiro", href: "/suporte/financeiro" },
-    { label: "Central de Suporte", href: "/central-suporte" },
-    { label: "Minha conta", href: "/suporte/conta" },
+    { label: "Central de Suporte", href: centralHubSupportUrl },
+    { label: "Minha conta", href: "/mentor/conta" },
   ],
 };
 
@@ -65,14 +62,14 @@ export default function Sidebar({ nome, role = "mentor", acessoSuporte = false }
   const pathname = usePathname();
   const roleAtual: SidebarRole = role in menusPorRole ? role as SidebarRole : "mentor";
   const menusBase = menusPorRole[roleAtual];
-  const menus = acessoSuporte && roleAtual !== "suporte" && !menusBase.some((item) => item.href === "/suporte")
-    ? [...menusBase, { label: "Área suporte", href: "/suporte" }]
+  const menus = acessoSuporte
+    ? menusBase.map(item => item.href === mentoriaSupportUrl
+      ? { label: "Central de Suporte", href: centralHubSupportUrl } : item)
     : menusBase;
 
   function rotaAtiva(href: string) {
     if (href === "/mentor/dashboard") return pathname === "/mentor/dashboard" || pathname === "/dashboard";
     if (href === "/mentor/mentorados/lista") return pathname === "/mentor/mentorados" || pathname.startsWith("/mentor/mentorados/");
-    if (href === "/suporte") return pathname === "/suporte" || pathname === "/suporte/dashboard";
     return pathname === href || pathname.startsWith(href + "/");
   }
 

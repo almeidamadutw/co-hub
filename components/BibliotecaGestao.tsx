@@ -4,17 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageLoading from "@/components/PageLoading";
 import Sidebar from "@/components/Sidebar";
-import SuporteSidebar from "@/components/SuporteSidebar";
 import { obterCabecalhoAutorizacao } from "@/utils/apiAuthClient";
 import {
   rotaInicialUsuario,
   sincronizarUsuarioComSessao,
   User,
-  usuarioTemAcessoSuporte,
-  usuarioTemPermissao,
 } from "@/utils/auth";
 
-type ModoPainel = "mentor" | "suporte";
 type ModoMaterial = "arquivo" | "link";
 type DestinoMaterial = "geral" | "mentorado" | "pasta";
 type OrigemBiblioteca = "biblioteca" | "aula";
@@ -177,11 +173,7 @@ function normalizarBusca(valor: string) {
     .toLowerCase();
 }
 
-export default function BibliotecaGestao({
-  modoPainel,
-}: {
-  modoPainel: ModoPainel;
-}) {
+export default function BibliotecaGestao() {
   const router = useRouter();
   const [usuario, setUsuario] = useState<User | null>(null);
   const [arquivos, setArquivos] = useState<BibliotecaArquivo[]>([]);
@@ -215,12 +207,12 @@ export default function BibliotecaGestao({
         return;
       }
 
-      const autorizado =
-        modoPainel === "suporte"
-          ? usuarioTemAcessoSuporte(usuarioAtual)
-          : usuarioTemPermissao(usuarioAtual, ["mentor", "suporte"]);
+      if (usuarioAtual.role === "suporte") {
+        router.replace("/suporte/biblioteca");
+        return;
+      }
 
-      if (!autorizado) {
+      if (usuarioAtual.role !== "mentor") {
         router.replace(rotaInicialUsuario(usuarioAtual));
         return;
       }
@@ -229,7 +221,7 @@ export default function BibliotecaGestao({
     }
 
     void validarAcesso();
-  }, [modoPainel, router]);
+  }, [router]);
 
   const carregarDados = useCallback(async () => {
     try {
@@ -641,15 +633,11 @@ export default function BibliotecaGestao({
 
   return (
     <main className="ceo-screen flex min-h-screen overflow-x-hidden bg-[#f3f5f8] text-[#08163F]" data-ceo-screen="components/BibliotecaGestao">
-      {modoPainel === "suporte" ? (
-        <SuporteSidebar nome={usuario.nome} role={usuario.role} />
-      ) : (
-        <Sidebar
-          nome={usuario.nome}
-          role={usuario.role}
-          acessoSuporte={Boolean(usuario.acesso_suporte)}
-        />
-      )}
+      <Sidebar
+        nome={usuario.nome}
+        role={usuario.role}
+        acessoSuporte={Boolean(usuario.acesso_suporte)}
+      />
 
       <section className="ceo-content no-scrollbar !p-4 sm:!p-5 lg:!p-6">
         <div className="ceo-stack !max-w-7xl">

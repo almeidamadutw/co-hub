@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { emailDoLogin } from "@/utils/loginCEO";
+import { centralHubSupportUrl } from "@/utils/centralHubUrl";
 import styles from "./entrada.module.css";
 import Link from "next/link";
 import Image from "next/image";
@@ -38,8 +39,8 @@ function redirecionarPorRole(
   const requested = new URLSearchParams(window.location.search).get("retorno");
   if (requested) {
     const url = URL.parse(requested, window.location.origin);
-    if (url && url.origin === window.location.origin && url.pathname === "/central-suporte") {
-      router.replace(url.pathname + url.search);
+    if (url && url.origin === window.location.origin && /^(?:\/central-suporte|\/suporte)(?:\/|$)/.test(url.pathname)) {
+      window.location.replace(url.href);
       return;
     }
   }
@@ -60,7 +61,7 @@ function redirecionarPorRole(
   }
 
   if (role === "suporte") {
-    router.replace("/suporte");
+    window.location.replace(centralHubSupportUrl);
     return;
   }
 

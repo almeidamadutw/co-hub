@@ -1,5 +1,7 @@
 "use client";
 
+import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getUsuarioLogado, logoutUsuario, User } from "@/utils/auth";
@@ -396,7 +398,7 @@ export default function DashboardMentoradoPage() {
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
-              onClick={() => router.push("/central-suporte")}
+              onClick={() => window.location.assign(mentoriaSupportUrl)}
               className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-sm"
             >
               Suporte
@@ -442,7 +444,7 @@ export default function DashboardMentoradoPage() {
               </div>
 
               <button
-                onClick={() => router.push("/central-suporte")}
+                onClick={() => window.location.assign(mentoriaSupportUrl)}
                 className="w-full rounded-2xl bg-[#08163F] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:brightness-110 sm:w-auto"
               >
                 Falar com suporte →

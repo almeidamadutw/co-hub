@@ -4,7 +4,7 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 
 ## Uso
 
-1. Entre com o perfil de suporte na Mentoria e abra a Central.
+1. Entre no CEO Club Hub com um perfil de suporte e abra a Central de Suporte.
 2. Abra **Gerenciar acessos** ou **Integrações**, selecione o sistema e a unidade. A lista apresenta as contas ou conexões do ambiente consultado. Confira a identificação da conta e os campos disponíveis.
 3. Para executar criação, alteração, emissão de código, configuração ou teste de conexão administrativa, abra e aprove o chamado apropriado e inicie a execução. Nas ferramentas, selecione o chamado vinculado à mesma unidade, sistema e tipo de ação. Para códigos, confirme a identidade antes de emitir. Na Mentoria, a emissão verifica a conta indicada no chamado.
 4. Após a execução, confira o registro da operação no histórico e registre o comprovante necessário para concluir o ticket. Códigos de uso único aparecem na resposta ao suporte e devem ser entregues pelo canal autorizado. As credenciais e os códigos ficam fora do histórico.
@@ -16,7 +16,7 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 - Os demais sistemas preservam seus próprios cadastros e autenticação. O servidor da Central valida o perfil de suporte e envia apenas ações administrativas conhecidas para um endpoint específico. O sistema de origem assina ou verifica as operações conforme o mesmo contrato e aplica suas permissões e vínculos locais.
 - A capacidade de alterar uma integração depende do que seu conector suporta. Uma integração que mostra apenas o estado continua com as credenciais da operação gerenciadas no ambiente do provedor. Uma integração que oferece configuração mantém os segredos no sistema de origem, com campos de senha que chegam vazios à interface.
 - As abas só aparecem para suporte. O aprovador acessa a fila de aprovações. O solicitante acompanha apenas suas próprias solicitações. Os endpoints também validam a permissão, de modo independente da navegação.
-- O cadastro de suporte da Mentoria e a emissão avulsa têm seus atalhos sob `/central-suporte`. A área de administração da mentoria continua com os fluxos específicos de biblioteca, financeiro e perfil.
+- O Hub oferece gestão de contas e emissão de códigos em **Acessos**, além das ferramentas de financeiro, histórico e biblioteca da Mentoria em **Operações**. A área de conta pessoal fica em **Minha conta** na Mentoria.
 
 ## Implantação coordenada
 
@@ -40,6 +40,10 @@ O build Next.js e a verificação TypeScript foram executados com credenciais fi
 
 Os testes de sessão em `tests/central-ticket-session.test.mjs` também verificaram o conector com respostas simuladas do Supabase. Foram exercitados a credencial dedicada, o Vault, a checagem de suporte global, o status de Mentoria, a contagem da fila, o processamento e a recusa quando o WhatsApp está desativado.
 
-## Transferência das entradas antigas para o Hub
+## Endereços antigos da Mentoria
 
-Depois de homologar o acesso no Hub, defina `CENTRAL_SUPPORT_HUB_URL` para o domínio oficial do Hub ou a prévia nominal usada para a homologação. A Central antiga encaminha novos pedidos, integrações, aprovações, acessos administrativos de outros sistemas e a fila consultada por membros da equipe ao Hub. O redirecionamento preserva o protocolo e os seletores. A consulta do solicitante, a emissão de código da Mentoria e os acessos nativos da Mentoria e do Hub continuam acessíveis pelos endereços de compatibilidade durante a transição. Retire a variável para voltar às entradas anteriores.
+As famílias de rotas `/central-suporte` e `/suporte` redirecionam para a Central oficial do CEO Club Hub. O redirecionamento leva o identificador válido do chamado, sistema, unidade, categoria e aba, quando aplicáveis. As antigas ferramentas de acesso e código abrem **Gerenciar acessos**. Biblioteca, financeiro e histórico abrem a visão correspondente das **Operações** da Mentoria. **Minha conta** é edição do próprio perfil e abre a rota `/mentor/conta`.
+
+Os atalhos de suporte nos painéis e na recuperação de senha levam diretamente ao Hub. O login de uma conta de suporte abre a Central. Os botões já aprovados nos modelos de WhatsApp passam pelo redirecionamento de compatibilidade. Os endpoints da Mentoria que atendem o Hub usam as autorizações existentes da Central. Os pedidos de acesso do LYVRA e STERYA identificam a conta pelo login nativo e encaminham o código de unidade ao banco.
+
+Publique os redirecionamentos da Mentoria junto com a liberação do suporte no domínio oficial do Hub. Confira o histórico com a identidade do solicitante, o retorno ao chamado após o login e a autorização separada de suporte e aprovação.

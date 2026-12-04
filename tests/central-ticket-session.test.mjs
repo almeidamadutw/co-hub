@@ -46,31 +46,53 @@ const actor = { userId, role: "support" };
 const expiresAt = new Date(Date.now() + 1_800_000).toISOString();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
-test("a migração da Central exige configuração conhecida e preserva só o contexto do chamado", t => {
-  const previous = process.env.CENTRAL_SUPPORT_HUB_URL;
-  t.after(() => {
-    if (previous === undefined) delete process.env.CENTRAL_SUPPORT_HUB_URL;
-    else process.env.CENTRAL_SUPPORT_HUB_URL = previous;
-  });
-  delete process.env.CENTRAL_SUPPORT_HUB_URL;
-  assert.deepEqual(centralHubHandoff({ aba: "integracoes" }), {});
-  process.env.CENTRAL_SUPPORT_HUB_URL = hub + ".example.test";
-  assert.deepEqual(centralHubHandoff({ aba: "integracoes" }), {});
-  process.env.CENTRAL_SUPPORT_HUB_URL = hub;
-  const input = { aba: "aprovacoes", ticket: ticketId, sistema: "mentoria", unidade: "mentoria",
-    categoria: "senha", usuario: "login@example.test", next: "https://example.test" };
-  const url = new URL(centralHubHandoff(input).redirect);
-  assert.equal(url.origin + url.pathname, hub + "/suporte/");
+test("endereços antigos levam todos os perfis à Central do Hub e preservam só o contexto permitido", async () => {
+  const production = "https://cc-one-hub.vercel.app";
+  const input = new URL(central + "/central-suporte?" + new URLSearchParams({
+    aba: "aprovacoes", ticket: ticketId, sistema: "mentoria", unidade: "mentoria",
+    categoria: "senha", usuario: "login@example.test", next: "https://example.test",
+  }));
+  const { GET: centralPage } = await import("../app/central-suporte/[[...path]]/route.ts");
+  const { GET: suportePage } = await import("../app/suporte/[[...path]]/route.ts");
+  const response = centralPage(new Request(input));
+  assert.equal(response.status, 307);
+  const url = new URL(response.headers.get("Location"));
+  assert.equal(url.origin + url.pathname, production + "/suporte/");
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     aba: "aprovacoes", ticket: ticketId, sistema: "mentoria", unidade: "mentoria", categoria: "alteracao_senha",
   });
-  assert.equal(centralHubHandoff({ aba: "integracoes", sistema: "cc-one" }).redirect, hub + "/suporte/?sistema=central&aba=integracoes");
-  assert.equal(centralHubHandoff({ sistema: "mentoria", novo: "1" }).redirect, hub + "/suporte/?sistema=mentoria&novo=1");
-  assert.equal(centralHubHandoff({ ticket: ticketId }).redirect, undefined);
-  assert.equal(centralHubHandoff({ ticket: ticketId }).staffRedirect, hub + "/suporte/?ticket=" + ticketId + "&aba=chamados");
-  assert.deepEqual(centralHubHandoff({ aba: "gerenciar-acessos", sistema: "mentoria", ticket: ticketId }), {
-    hubSupportUrl: hub + "/suporte/",
-  });
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+  assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+
+  const cases = [
+    ["/central-suporte?aba=integracoes&sistema=cc-one", { aba: "integracoes", sistema: "central" }],
+    ["/central-suporte?aba=integracoes&sistema=lyrva", { aba: "integracoes", sistema: "lyvra" }],
+    ["/central-suporte?aba=operacoes&sistema=mentoria&visao=biblioteca", { aba: "operacoes", sistema: "mentoria", visao: "biblioteca" }],
+    ["/central-suporte?sistema=mentoria&novo=1", { novo: "1", sistema: "mentoria" }],
+    ["/central-suporte?ticket=" + ticketId, { ticket: ticketId, aba: "chamados" }],
+    ["/central-suporte?ticket=" + ticketId + "&ticket=" + other, { aba: "chamados" }],
+    ["/central-suporte?aba=acessos", { aba: "pedidos-de-acesso" }],
+    ["/central-suporte?aba=gerenciar-acessos&sistema=mentoria&ticket=" + ticketId, { aba: "gerenciar-acessos", sistema: "mentoria", ticket: ticketId }],
+    ["/central-suporte/emitir-codigo?ticket=" + ticketId, { ticket: ticketId, aba: "gerenciar-acessos", sistema: "mentoria" }],
+    ["/suporte/reset-senha?ticket=" + ticketId, { ticket: ticketId, aba: "gerenciar-acessos", sistema: "mentoria" }],
+    ["/suporte/biblioteca", { aba: "operacoes", sistema: "mentoria", visao: "biblioteca" }],
+    ["/suporte/financeiro", { aba: "operacoes", sistema: "mentoria", visao: "financeiro" }],
+    ["/suporte/logs", { aba: "operacoes", sistema: "mentoria", visao: "historico" }],
+    ["/suporte/", { aba: "chamados" }],
+    ["/suporte/usuarios/../../suporte/desconhecido?ticket=inválido", { aba: "chamados" }],
+    ["/suporte/mentorados", { aba: "gerenciar-acessos", sistema: "mentoria" }],
+    ["/suporte/qualquer/caminho", { aba: "chamados" }],
+  ];
+  for (const [path, expected] of cases) {
+    const request = new Request(central + path);
+    const handler = path.startsWith("/suporte/") ? suportePage : centralPage;
+    const redirected = handler(request);
+    assert.equal(redirected.status, 307, path);
+    const destination = new URL(redirected.headers.get("Location"));
+    assert.equal(destination.origin + destination.pathname, production + "/suporte/", path);
+    assert.deepEqual(Object.fromEntries(destination.searchParams), expected, path);
+  }
+  assert.equal(centralHubHandoff(new URL(central + "/suporte/conta?next=https://example.test")), "/mentor/conta");
 });
 
 Object.assign(process.env, {
@@ -242,6 +264,27 @@ test("alterações nativas da Mentoria só alcançam a conta autorizada pelo cha
   routes.set("POST rpc/central_suporte_reservar_codigo", Response.json({ code: "PT409", message: "Já existe código" }, { status: 409 }));
   assert.equal((await act("account-code", { profileId: other, identityConfirmed: true })).status, 409);
   assert.deepEqual(calls.at(-1).body, { p_actor_id: userId, p_ticket_id: ticketId, p_profile_id: other });
+});
+
+test("pedidos de acesso do LYVRA e STERYA vinculam o login nativo correto", async () => {
+  const create = "POST rpc/central_suporte_create";
+  routes.set(create, ticketId);
+  const body = { action: "create", unidade: "outra", categoria: "acesso",
+    assunto: "Ativar um acesso", mensagem: "Acesso de uma pessoa", idempotency: ticketId,
+    nome: "Pessoa Teste", email: "contato@example.test" };
+  const submit = (sistema, login_alvo) => queue.POST(new NextRequest(central + path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...body, sistema, login_alvo }),
+  }));
+  assert.equal((await submit("lyrva", "nome@ceoclubhub")).status, 400);
+  assert.equal((await submit("sterya", "")).status, 400);
+  assert.equal(calls.length, 0);
+  assert.equal((await submit("lyrva", "Pessoa@lyvrafinanceiro")).status, 200);
+  assert.equal(calls.at(-1).body.p_login_alvo, "pessoa@lyvrafinanceiro");
+  assert.equal(calls.at(-1).body.p_unidade, "outra");
+  assert.equal((await submit("sterya", "Pessoa@ceoclubcpe")).status, 200);
+  assert.equal(calls.at(-1).body.p_login_alvo, "pessoa@cpe.ceoclub");
 });
 
 test("a entrada aceita só o formulário do Hub, com código, fila e chamado válidos", async () => {

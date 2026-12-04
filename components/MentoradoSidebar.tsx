@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import CeoSidebarFrame from "@/components/CeoSidebarFrame";
 import { supabase } from "@/utils/supabase";
 import { getUsuarioLogado, logoutUsuario } from "@/utils/auth";
+import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
 
 type MentoradoSidebarProps = { nome: string; codigoInscricao?: string | null };
 type UsuarioSidebar = { id?: string; email?: string | null; codigo_inscricao?: string | null; codigoInscricao?: string | null };
@@ -17,7 +18,7 @@ const menusMentorado = [
   { label: "Praticar", href: "/mentorado/praticar" },
   { label: "Meu progresso", href: "/mentorado/progresso" },
   { label: "Financeiro", href: "/mentorado/financeiro" },
-  { label: "Suporte", href: "/central-suporte" },
+  { label: "Suporte no Hub", href: mentoriaSupportUrl },
   { label: "Minha conta", href: "/mentorado/conta" },
 ];
 

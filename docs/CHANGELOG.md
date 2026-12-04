@@ -1,5 +1,12 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Suporte da Mentoria na Central do Hub
+
+- As antigas rotas de suporte encaminham chamados, acessos, códigos, integrações, biblioteca, financeiro e histórico para as visões do Hub.
+- Os atalhos e o login de suporte abrem o Hub. A edição de conta pessoal continua na Mentoria. A aplicação disponibiliza as APIs que atendem o Hub.
+- A suíte de sessão passou com 14 testes. A cobertura inclui URLs antigas, encaminhamento para a conta pessoal e remoção de parâmetros além do contexto permitido.
+
+
 ## 2026-12-04 — Administração da Biblioteca pelo Hub
 
 - A Biblioteca aceita autorizações de uso único do suporte do Hub em suas duas rotas, com verificação de método, recurso e sessão. As mesmas rotinas de documentos, pastas, armazenamento e auditoria atendem o Hub.
