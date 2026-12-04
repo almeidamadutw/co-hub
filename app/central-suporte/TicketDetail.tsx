@@ -220,7 +220,9 @@ function ConteudoTicket({
       <div className={styles.body}>
         <dl className={styles.facts}>
           <div><dt>Sistema</dt><dd>{centralSystems[ticket.sistema]}</dd></div>
-          {ticket.unidade && <div><dt>Unidade</dt><dd>{centralUnits[ticket.unidade]}</dd></div>}
+          {ticket.hub_login_alvo && <div><dt>Usuário do Hub</dt><dd>{ticket.hub_login_alvo}</dd></div>}
+          {ticket.unidade && <div><dt>Unidade</dt><dd>{ticket.hub_login_alvo && ticket.unidade === "mentoria"
+            ? "Hub · todas as unidades" : centralUnits[ticket.unidade]}</dd></div>}
           <div><dt>Pedido</dt><dd>{categoriaLabel}</dd></div>
           {equipe && <div><dt>Prioridade</dt><dd>{nomePrioridadeTicket(ticket.prioridade)}</dd></div>}
           {equipe && ticket.responsavel_nome && <div><dt>Responsável</dt><dd>{ticket.responsavel_nome}</dd></div>}

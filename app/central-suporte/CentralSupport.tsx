@@ -136,10 +136,17 @@ function FormCard({ initial, guest, onSend, onClose }: {
           else if (unit === "mentoria") setUnit("");
         }} options={centralSystems} placeholder="Selecione" required alphabetical />
         <SelectField label="Unidade" name="unidade" value={unit} onChange={(value) => setUnit(value as CentralUnit)}
-          options={centralUnits} placeholder="Selecione" required alphabetical />
+          options={origin === "cc-one" && isAccessCategory(category)
+            ? { salto: centralUnits.salto, sorocaba: centralUnits.sorocaba, mentoria: "Hub · todas as unidades" }
+            : centralUnits} placeholder="Selecione" required alphabetical />
       </div>
       <SelectField label="Tipo de pedido" name="categoria" value={category} onChange={(value) => setCategory(value as CentralCategory)}
         options={centralCategories} placeholder="Selecione" required alphabetical />
+      {origin === "cc-one" && isAccessCategory(category) && <label className={styles.field}>
+        <span>Usuário do Hub para este pedido</span>
+        <input name="hub_login_alvo" autoComplete="off" autoCapitalize="none" spellCheck={false}
+          placeholder="nome@ceoclubhub" maxLength={58} required />
+      </label>}
       {guest && isMentoriaCodeCategory(origin, category) && <label className={styles.field}><span>Login da Mentoria</span>
         <input name="login_alvo" autoCapitalize="none" autoComplete="username" placeholder="nome@ceoclubmentoria" maxLength={84} required />
       </label>}

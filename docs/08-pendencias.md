@@ -50,6 +50,8 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 
 ## Gestão de acessos e integrações
 
+- O formulário da Central já vincula o usuário do Hub ao pedido de acesso. Pendente de homologação publicada a passagem do novo chamado pela aprovação e pela execução no Hub.
+
 - Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.
 - Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
 - Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.

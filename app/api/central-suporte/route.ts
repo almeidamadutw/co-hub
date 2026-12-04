@@ -5,7 +5,7 @@ import { criarClienteAdmin, erroConfig } from "@/utils/apiAuth";
 import { obterAcessoCentral } from "@/utils/centralSuporteServer";
 import { agendarEnvioWhatsAppSuporte } from "@/utils/centralSupportWhatsApp";
 import { emailDoLogin } from "@/utils/loginCEO";
-import { isMentoriaCodeCategory, isTicketId, parseCategory, parseSystem, parseUnit, type CentralAction, type CentralTicket } from "@/utils/centralSuporte";
+import { isAccessCategory, isMentoriaCodeCategory, isTicketId, parseCategory, parseSystem, parseUnit, type CentralAction, type CentralTicket } from "@/utils/centralSuporte";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ const actions = new Set<CentralAction>(["triage", "forward", "approve", "deny", 
 const ticketFields = [
   "id", "usuario_id", "nome_usuario", "email_usuario", "categoria", "prioridade",
   "assunto", "mensagem", "created_at", "updated_at", "responsavel_nome",
-  "sistema", "unidade", "etapa", "identidade_verificada", "legado", "encaminhado_em",
+  "sistema", "hub_login_alvo", "unidade", "etapa", "identidade_verificada", "legado", "encaminhado_em",
   "aprovador_nome", "decidido_em", "motivo_decisao", "comprovante_texto", "comprovante_path",
 ].join(", ");
 const queueFields = "id,assunto,sistema,unidade,etapa,updated_at";
@@ -225,7 +225,13 @@ export async function POST(req: NextRequest) {
     if (!access && stringField(body.confirmacao)) return failure("Não foi possível enviar o chamado.", 400);
     const bucket = access ? null : limitedGuestBucket(req);
     if (!access && !bucket) return failure("Central de suporte indisponível.", 503);
-    const { data, error } = await admin.rpc("central_suporte_create", {
+    const hubAccess = system === "cc-one" && isAccessCategory(category);
+    const hubLogin = stringField(body.hub_login_alvo).toLowerCase();
+    if (hubAccess && !/^[a-z0-9][a-z0-9._-]{0,47}@ceoclubhub$/.test(hubLogin)) {
+      return failure("Informe o usuário no formato nome@ceoclubhub.", 400);
+    }
+    if (hubAccess && unit === "outra") return failure("Selecione a unidade do acesso ou todas as unidades do Hub.", 400);
+    const { data, error } = await admin.rpc(hubAccess ? "hub_create_access_ticket" : "central_suporte_create", {
       p_actor_id: access?.userId ?? null,
       p_sistema: system,
       p_unidade: unit,
@@ -236,7 +242,7 @@ export async function POST(req: NextRequest) {
       p_email: access ? null : email,
       p_rate_bucket: bucket,
       p_idempotencia: idempotency,
-      p_login_alvo: accountLogin || null,
+      p_login_alvo: hubAccess ? hubLogin : accountLogin || null,
     });
     if (error) return readableMutationError(error, action);
     agendarEnvioWhatsAppSuporte();
