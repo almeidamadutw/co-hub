@@ -37,7 +37,7 @@ Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Nov
 
 ## Suporte e aprovações
 
-1. Abra **Suporte** no CC-ONE ou no sistema de origem. No formulário, selecione o sistema, a unidade e o tipo de pedido nas listas de A a Z. Preencha o chamado e guarde o protocolo. Com a conta da Mentoria, a aba de chamados permite acompanhar as próprias solicitações.
+1. Abra **Suporte** no CEO Club Hub ou no sistema de origem. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, selecione o sistema, a unidade e o tipo de pedido nas listas de A a Z. Preencha o chamado e guarde o protocolo. Com a conta da Mentoria, a aba de chamados permite acompanhar as próprias solicitações.
 2. Entre com a conta de suporte, abra o chamado na fila e verifique a origem, o contexto e a identidade. Para localizar pedidos de senha, código ou ativação, abra **Acessos** e filtre por sistema e unidade. Em **Gerenciar acessos** e **Integrações**, os seletores de sistema e unidade também estão de A a Z.
 3. Selecione **Aprovar** ou **Negar** quando a decisão couber ao suporte. Para decisão da Dra. Luciana, selecione **Encaminhar à Dra. Luciana**. O chamado entra na fila dela. Use **Copiar link de aprovação** se precisar compartilhar o acesso ao chamado.
 4. A Dra. Luciana abre o ticket com o próprio login e registra a decisão. Para negar, ela inclui o motivo. O suporte recebe a decisão na Central. O WhatsApp avisa o suporte quando um novo chamado chega.

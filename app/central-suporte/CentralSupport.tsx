@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/utils/supabase";
 import {
-  alphabeticalSupportOptions, centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory, isTicketId,
+  alphabeticalSupportOptions, centralCategories, centralStages, centralSupportTitle, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory, isTicketId,
   notificationLabels, ticketReference,
   type CentralAction, type CentralCategory, type CentralEvent, type CentralMessage,
   type CentralNotification, type CentralRole, type CentralSystem, type CentralTicket, type CentralTicketSummary, type CentralUnit,
@@ -15,7 +15,6 @@ import SupportAdministration from "./SupportAdministration";
 import styles from "./central-support.module.css";
 
 const api = "/api/central-suporte";
-const baseTitle = "Central de Suporte | CEO Club One";
 const timeFormat = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "short" });
 const pages = {
   chamados: "Chamados", acessos: "Pedidos de acesso", aprovacoes: "Aprovações",
@@ -361,8 +360,8 @@ export default function CentralSupport(initial: Initial) {
   useEffect(() => {
     if (!session) return;
     const unread = notifications.filter((item) => !item.read_at);
-    document.title = unread.length ? `(${unread.length}) ${baseTitle}` : baseTitle;
-    if (!("Notification" in window)) return () => { document.title = baseTitle; };
+    document.title = unread.length ? `(${unread.length}) ${centralSupportTitle}` : centralSupportTitle;
+    if (!("Notification" in window)) return () => { document.title = centralSupportTitle; };
     for (const item of unread) {
       if (Notification.permission !== "granted" || announced.current.has(item.id)) continue;
       announced.current.add(item.id);
@@ -377,7 +376,7 @@ export default function CentralSupport(initial: Initial) {
         notification.onclick = () => { window.focus(); window.location.assign("/central-suporte?ticket=" + item.ticket_id); };
       } catch { /* The counter remains available when a browser blocks desktop banners. */ }
     }
-    return () => { document.title = baseTitle; };
+    return () => { document.title = centralSupportTitle; };
   }, [session, notifications, browserPermission]);
 
   function setFilter(key: keyof Filters, value: string) {

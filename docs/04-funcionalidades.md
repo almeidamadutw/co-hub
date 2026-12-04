@@ -55,7 +55,7 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 - **Suporte → Usuários:** o código de ativação de novas contas ativas aparece em diálogo de uso único. Em contas existentes, o suporte pode clicar **Gerar código de ativação** (sem primeiro acesso concluído) ou **Gerar código** (contas já utilizadas), na lista e nas ações da ficha. O mesmo endpoint administrativo já autorizado em `/api/auth/recuperar-senha/suporte` emite código temporário, sem expor segredos em logs ou armazená-los na interface.
 - Contas sem status Ativo ou sem login não podem solicitar código; primeiro salve o status correto. A emissão exige autenticação de suporte no backend.
 
-## Central de Suporte do CEO Club One
+## Central de Suporte do CEO Club Hub
 
 | Perfil | O que pode fazer |
 | --- | --- |
