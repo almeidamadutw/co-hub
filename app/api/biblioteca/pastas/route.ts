@@ -3,8 +3,8 @@ import {
   criarClienteAdmin,
   erroConfig,
   responderPermissaoNegada,
-  verificarAcesso,
 } from "@/utils/apiAuth";
+import { verificarAcessoBiblioteca } from "@/utils/hubBibliotecaAccess";
 
 let clienteAdmin: ReturnType<typeof criarClienteAdmin> | null = null;
 
@@ -92,7 +92,7 @@ async function registrarAuditoria({
 }
 
 async function autorizar(request: NextRequest) {
-  const permissao = await verificarAcesso(request, ["mentor", "suporte"]);
+  const permissao = await verificarAcessoBiblioteca(request, ["mentor", "suporte"]);
 
   if (!permissao.ok) return permissao;
   if (!podeGerenciar(permissao)) {

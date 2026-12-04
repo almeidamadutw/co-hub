@@ -31,6 +31,8 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 - O endpoint de servidor `POST /api/hub/integrations` recebe as ações `status` de Central e Mentoria e `whatsapp-process` da Central. A configuração usa uma credencial dedicada em `HUB_INTEGRATIONS_SECRET` ou no Vault compartilhado com o Hub. Nesse caso, aplique primeiro a migração do Hub que cria `hub_verify_integration_secret`.
 - A Central revalida o perfil de suporte e o acesso às quatro unidades do vínculo central. O status consulta a fila de avisos ou confirma a conexão do Supabase. Configurações e tokens permanecem no servidor.
 - Para homologar, entre no Hub com uma conta de suporte e confira os estados nas duas integrações. Use uma fila de teste para acionar **Processar avisos pendentes** e confira o resultado no chamado e o funcionamento do agendamento. Verifique a recusa com conta de aprovação e conta solicitante.
+- Para gerenciar a conta nativa da Mentoria, abra um pedido de acesso com o login da Mentoria, registre a aprovação e inicie a execução. Use **Gerenciar acesso deste chamado** no Hub. A tela carrega a conta identificada pelo pedido e oferece criação, edição, emissão de código ou exclusão da conta cancelada, conforme o tipo do chamado e a situação da conta.
+- O fluxo usa os mesmos cadastros e APIs da Mentoria. A criação de uma conta ativa continua a emitir o código inicial. O código avulso continua vinculado ao chamado e exige confirmação de identidade. A exclusão anonimiza a conta cancelada e preserva o histórico. Aplique `20261204184400_mentoria_account_ticket_login.sql` antes de publicar o formulário do Hub para guardar o login da Mentoria em todos os tipos de pedido de acesso.
 
 ## Verificação local
 

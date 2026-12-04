@@ -2,6 +2,7 @@
 
 | Tema | Estado da documentação | Ação |
 | --- | --- | --- |
+| Biblioteca pelo Hub | Autorização por sessão e escopo implementada, TypeScript verificado | Homologar a abertura, o upload, as ações e a auditoria no ambiente configurado antes de desligar a tela antiga. |
 | Seletores da Central de Suporte | Ordenação de sistema, unidade e tipo de pedido implementada e verificada com dados fictícios, incluindo os seletores administrativos de sistema e unidade | Conferir os filtros da fila e os seletores administrativos ao entrar com o perfil de suporte. |
 | Abertura do painel do mentorado | Leituras independentes iniciadas em paralelo | Medir a abertura no navegador com sessão autenticada e conferir os blocos do painel. |
 | Inventário integral de tabelas e políticas RLS | Parcial, migrações disponíveis | Gerar catálogo de dados e permissões por tabela antes de mudanças sensíveis |
@@ -56,5 +57,6 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 
 - Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.
 - Implementado o conector para consultar o Supabase da Mentoria e a fila do WhatsApp da Central e processar avisos pendentes pelo Hub. Pendente a homologação do conector publicado com credenciais e fila de teste.
+- Implementadas criação, edição, emissão de código e anonimização de contas nativas da Mentoria no Hub por chamado aprovado. Valide com um perfil de teste cada operação e as recusas de tipo, conta e estado antes de trocar a entrada legada.
 - Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
 - Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.

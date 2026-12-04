@@ -169,6 +169,53 @@ test("o Hub consulta a fila e reutiliza o processamento do WhatsApp sem devolver
   assert.equal(calls.at(-1).key, "POST rpc/central_suporte_role");
 });
 
+test("alterações nativas da Mentoria só alcançam a conta autorizada pelo chamado", async t => {
+  const previous = process.env.HUB_INTEGRATIONS_SECRET;
+  process.env.HUB_INTEGRATIONS_SECRET = integrationSecret;
+  t.after(() => {
+    if (previous === undefined) delete process.env.HUB_INTEGRATIONS_SECRET;
+    else process.env.HUB_INTEGRATIONS_SECRET = previous;
+  });
+  const email = "conta@ceoclubmentoria.com.br";
+  const native = { id: other, email, nome: "Conta", role: "mentorado", status: "Ativo" };
+  const authorized = { login_alvo: email, email_usuario: "solicitante@example.test", categoria: "desativacao_acesso",
+    identidade_verificada: false, aprovador_id: userId, decidido_em: "2026-12-04T18:00:00Z" };
+  routes.set("POST rpc/central_suporte_role", "support");
+  routes.set("GET suporte_tickets", [authorized]);
+  routes.set("GET profiles", [native]);
+  const act = (action, input = {}) => integrationCall(action, { system: "mentoria", input: { ticketId, ...input } });
+  const read = await act("account-overview");
+  assert.equal(read.status, 200);
+  assert.deepEqual(await read.json(), {
+    login: "conta@ceoclubmentoria", profile: { ...native, email: "conta@ceoclubmentoria" }, actions: ["account-update"],
+  });
+  assert.equal(calls.at(-1).params.get("email"), "eq." + email);
+  assert.equal((await act("account-archive", { profileId: other, identityConfirmed: true, confirmed: true })).status, 409);
+  assert.equal((await act("account-update", { profileId: userId, fields: { nome: "Outro" } })).status, 409);
+  assert.equal((await act("account-update", { profileId: other, fields: { nome: "Outro" } })).status, 400);
+  assert.equal((await act("account-update", { profileId: other, identityConfirmed: true, fields: { id: userId } })).status, 400);
+  routes.set("GET profiles", [{ ...native, status: "Cancelado" }]);
+  assert.equal((await act("account-archive", { profileId: other, identityConfirmed: true })).status, 400);
+  routes.set("POST rpc/central_support_admin_claim", Response.json({ code: "23505" }, { status: 409 }));
+  assert.equal((await act("account-archive", { profileId: other, identityConfirmed: true, confirmed: true })).status, 409);
+  assert.equal(calls.at(-1).body.p_resource, other);
+  assert.equal(calls.at(-1).body.p_action, "account.archive");
+
+  routes.set("GET suporte_tickets", [{ ...authorized, categoria: "ativacao_acesso" }]);
+  routes.set("GET profiles", []);
+  assert.deepEqual((await (await act("account-overview")).json()).actions, ["account-create"]);
+  assert.equal((await act("account-create", { identityConfirmed: true, fields: { nome: "Conta", email: "outro@ceoclubmentoria" } })).status, 409);
+  assert.equal(calls.at(-1).key, "GET profiles");
+  assert.equal((await act("account-create", { identityConfirmed: true, fields: { nome: "Conta", email: "conta@ceoclubmentoria" } })).status, 409);
+  assert.equal(calls.at(-1).body.p_resource, email);
+
+  routes.set("GET profiles", [native]);
+  assert.equal((await act("account-code", { profileId: other })).status, 400);
+  routes.set("POST rpc/central_suporte_reservar_codigo", Response.json({ code: "PT409", message: "Já existe código" }, { status: 409 }));
+  assert.equal((await act("account-code", { profileId: other, identityConfirmed: true })).status, 409);
+  assert.deepEqual(calls.at(-1).body, { p_actor_id: userId, p_ticket_id: ticketId, p_profile_id: other });
+});
+
 test("a entrada aceita só o formulário do Hub, com código, fila e chamado válidos", async () => {
   assert.equal(entry.GET, undefined);
   for (const origin of ["", central, hub + ".example.test", hub + ":8080"]) {

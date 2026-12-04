@@ -3,8 +3,8 @@ import {
   criarClienteAdmin,
   erroConfig,
   responderPermissaoNegada,
-  verificarAcesso,
 } from "@/utils/apiAuth";
+import { verificarAcessoBiblioteca } from "@/utils/hubBibliotecaAccess";
 import {
   assinarUrlStorage,
   CEO_STORAGE_BUCKETS,
@@ -938,7 +938,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const permissao = await verificarAcesso(request, [
+    const permissao = await verificarAcessoBiblioteca(request, [
       "mentor",
       "mentorado",
       "suporte",
@@ -1063,7 +1063,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const permissao = await verificarAcesso(request, [
+    const permissao = await verificarAcessoBiblioteca(request, [
       "mentor",
       "suporte",
     ]);
@@ -1249,7 +1249,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const permissao = await verificarAcesso(request, ["mentor", "suporte"]);
+    const permissao = await verificarAcessoBiblioteca(request, ["mentor", "suporte"]);
 
     if (!permissao.ok) {
       return responderPermissaoNegada(permissao);
@@ -1504,7 +1504,7 @@ export async function PUT(request: NextRequest) {
       );
     }
 
-    const permissao = await verificarAcesso(request, ["mentor", "suporte"]);
+    const permissao = await verificarAcessoBiblioteca(request, ["mentor", "suporte"]);
 
     if (!permissao.ok) {
       return responderPermissaoNegada(permissao);
@@ -1780,7 +1780,7 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const permissao = await verificarAcesso(request, [
+    const permissao = await verificarAcessoBiblioteca(request, [
       "mentor",
       "suporte",
     ]);

@@ -14,5 +14,6 @@
 10. [Política de atualização](CONTRIBUTING.md)
 11. [Configurando o WhatsApp da Central de Suporte](central-suporte-whatsapp.md)
 12. [Administração centralizada](central-suporte-administracao.md)
+13. [Biblioteca da Mentoria pelo Hub](central-suporte-biblioteca.md)
 
 **Estados:** identificado no código, limitado pelo backend/permissão, planejado ou a validar. As rotas não provam, sozinhas, que uma funcionalidade funciona em produção. A disponibilidade de aulas e simulados é controlada por dados e regras da aplicação.

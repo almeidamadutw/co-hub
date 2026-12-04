@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { criarClienteAdmin, erroConfig } from "@/utils/apiAuth";
 import { processarWhatsAppSuporte, statusWhatsAppSuporte } from "@/utils/centralSupportWhatsApp";
+import { isMentoriaAccountAction, mentoriaHubAccounts } from "@/utils/mentoriaHubAccounts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,8 +53,9 @@ export async function POST(request: Request) {
     return json({ error: "Pedido inválido." }, 400);
   }
   const { system, action } = body;
+  const accountAction = system === "mentoria" && isMentoriaAccountAction(action) ? action : null;
   if ((system !== "central" && system !== "mentoria") ||
-      (action !== "status" && (system !== "central" || action !== "whatsapp-process"))) {
+      (action !== "status" && !accountAction && (system !== "central" || action !== "whatsapp-process"))) {
     return json({ error: "Ação de integração indisponível." }, 404);
   }
 
@@ -64,7 +66,7 @@ export async function POST(request: Request) {
     return json({ error: "A integração exige acesso de suporte a todas as unidades da Central." }, 403);
   }
   const input = record(body.input);
-  if (input !== body.input || Object.keys(input).length) {
+  if (input !== body.input || (!accountAction && Object.keys(input).length)) {
     return json({ error: "A operação não aceita parâmetros adicionais." }, 400);
   }
 
@@ -80,6 +82,10 @@ export async function POST(request: Request) {
     const { data: role, error } = await admin.rpc("central_suporte_role", { p_actor_id: actor.subject });
     if (error) return json({ error: "Não foi possível verificar a permissão do suporte." }, 503);
     if (role !== "support") return json({ error: "A integração é restrita ao suporte ativo." }, 403);
+    if (accountAction) {
+      const response = await mentoriaHubAccounts(accountAction, input, actor.subject, admin);
+      return json(response.body, response.status);
+    }
     if (system === "mentoria") return json({ provider: "supabase", status: "ready" });
 
     const status = statusWhatsAppSuporte();

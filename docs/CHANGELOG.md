@@ -1,9 +1,19 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Administração da Biblioteca pelo Hub
+
+- A Biblioteca aceita autorizações de uso único do suporte do Hub em suas duas rotas, com verificação de método, recurso e sessão. As mesmas rotinas de documentos, pastas, armazenamento e auditoria atendem o Hub.
+- TypeScript aprovado. A leitura autenticada e os envios precisam de homologação após a publicação das rotas.
+
 ## 2026-12-04 — Integrações da Central e da Mentoria pelo Hub
 
 - A Central oferece ao Hub a consulta da configuração e da fila de avisos do WhatsApp, além do processamento de avisos com a rotina já usada pelo agendamento. O mesmo conector consulta a conexão do Supabase da Mentoria.
 - O build de produção, o TypeScript, o lint dos arquivos alterados e onze testes de sessão e integração passaram. Os testes usaram respostas simuladas. Homologue o envio no ambiente configurado.
+
+## 2026-12-04 — Acessos nativos da Mentoria pelo Hub
+
+- Criação, edição, emissão de código e exclusão de conta cancelada usam o cadastro da Mentoria e o chamado em execução. A autorização confere o perfil e o login vinculados ao ticket.
+- Os testes do conector cobrem o login solicitado, a recusa de outra conta, a confirmação de identidade e exclusão, o bloqueio de duplicidade e o vínculo do código.
 
 ## 2026-12-04 — Aprovação direta de pedidos de acesso do Hub
 

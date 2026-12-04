@@ -1,3 +1,4 @@
+import "server-only";
 import { randomBytes } from "node:crypto";
 import { gerarCodigo } from "@/utils/passwordRecoveryServer";
 import { emailDoLogin } from "@/utils/loginCEO";
@@ -199,6 +200,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  return criarContaMentoria(body, permissao.userId);
+}
+
+export async function criarContaMentoria(body: Record<string, unknown>, actorId: string) {
   const nome = String(body.nome ?? "").trim();
   const email = emailDoLogin(String(body.email ?? ""));
   const senha = randomBytes(32).toString("base64url");
@@ -275,7 +280,7 @@ export async function POST(req: NextRequest) {
   }
 
   const codigo = status === "Ativo"
-    ? await gerarCodigo(authData.user.id, permissao.userId).catch(() => null)
+    ? await gerarCodigo(authData.user.id, actorId).catch(() => null)
     : null;
 
   return NextResponse.json({
@@ -310,6 +315,10 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
+  return editarContaMentoria(body, permissao.userId);
+}
+
+export async function editarContaMentoria(body: Record<string, unknown>, actorId: string) {
   try {
     const id = String(body.id ?? "").trim();
     const nome = textoOpcional(body, "nome");
@@ -433,7 +442,7 @@ export async function PATCH(req: NextRequest) {
     }
 
     const alterandoProprioAcesso =
-      id === permissao.userId &&
+      id === actorId &&
       ((roleNormalizada !== undefined &&
         roleNormalizada !== perfilAtual.role) ||
         (statusNormalizado !== undefined &&
@@ -608,11 +617,11 @@ export async function PATCH(req: NextRequest) {
     const { data: operador } = await admin
       .from("profiles")
       .select("nome, email")
-      .eq("id", permissao.userId)
+      .eq("id", actorId)
       .single();
 
     const { error: logError } = await admin.from("suporte_logs").insert({
-      suporte_id: permissao.userId,
+      suporte_id: actorId,
       suporte_nome: operador?.nome ?? "Equipe CEO Club",
       suporte_email: operador?.email ?? null,
       acao: "edicao_usuario",
@@ -681,6 +690,10 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
+  return arquivarContaMentoria(body, permissao.userId);
+}
+
+export async function arquivarContaMentoria(body: Record<string, unknown>, actorId: string) {
   try {
     const id = String(body.id ?? "").trim();
 
@@ -691,7 +704,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    if (id === permissao.userId) {
+    if (id === actorId) {
       return NextResponse.json(
         { error: "Você não pode excluir o próprio usuário logado." },
         { status: 400 }
@@ -735,7 +748,7 @@ export async function DELETE(req: NextRequest) {
     const { data: operador } = await admin
       .from("profiles")
       .select("nome, email")
-      .eq("id", permissao.userId)
+      .eq("id", actorId)
       .single();
 
     const { error: authError } = await admin.auth.admin.deleteUser(id, true);
@@ -763,7 +776,7 @@ export async function DELETE(req: NextRequest) {
         foto_url: null,
         acesso_suporte: false,
         excluido_em: excluidoEm,
-        excluido_por: permissao.userId,
+        excluido_por: actorId,
         updated_at: excluidoEm,
       })
       .eq("id", id)
@@ -792,7 +805,7 @@ export async function DELETE(req: NextRequest) {
     }
 
     const { error: logError } = await admin.from("suporte_logs").insert({
-      suporte_id: permissao.userId,
+      suporte_id: actorId,
       suporte_nome: operador?.nome ?? "Equipe CEO Club",
       suporte_email: operador?.email ?? null,
       acao: "exclusao_usuario",

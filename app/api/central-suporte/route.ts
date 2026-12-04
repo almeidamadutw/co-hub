@@ -218,7 +218,8 @@ export async function POST(req: NextRequest) {
     const description = stringField(body.mensagem);
     const name = stringField(body.nome);
     const suppliedLogin = stringField(body.login_alvo);
-    const accountLogin = isMentoriaCodeCategory(system, category) ? emailDoLogin(suppliedLogin) : "";
+    const mentoriaAccess = system === "mentoria" && isAccessCategory(category);
+    const accountLogin = mentoriaAccess && suppliedLogin ? emailDoLogin(suppliedLogin) : "";
     const email = stringField(body.email).toLowerCase();
     if (!system || !unit || !category || subject.length < 3 || subject.length > 160 || description.length < 5 || description.length > 5000 || !isTicketId(idempotency)) {
       return failure("Preencha o sistema, a unidade, o tipo de pedido, o assunto e a descrição.", 400);
@@ -226,7 +227,8 @@ export async function POST(req: NextRequest) {
     if (!access && (name.length < 2 || name.length > 120 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       return failure("Informe seu nome e um e-mail válido para retorno.", 400);
     }
-    if (isMentoriaCodeCategory(system, category) && (!access || suppliedLogin) && !accountLogin) {
+    if ((mentoriaAccess && suppliedLogin && !accountLogin) ||
+        (isMentoriaCodeCategory(system, category) && !access && !accountLogin)) {
       return failure("Informe o login da Mentoria no formato nome@ceoclubmentoria.", 400);
     }
     if (!access && stringField(body.confirmacao)) return failure("Não foi possível enviar o chamado.", 400);
