@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Usuário do Hub nos pedidos de acesso
+
+- O formulário de suporte vincula o usuário `@ceoclubhub` ao chamado de acesso e exibe o vínculo no detalhe para conferência. A validação local cobriu abertura com e sem sessão, rejeição de dados inválidos, leitura do chamado e pedidos dos demais fluxos com Supabase simulado. Build e lint dos arquivos alterados passaram.
+
 ## 2026-12-03 — Ordenação na Central de Suporte
 
 - Os seletores de sistema, unidade e tipo de pedido exibem os nomes de A a Z no formulário e nos filtros. **Gerenciar acessos** e **Integrações** também exibem sistema e unidade de A a Z.
