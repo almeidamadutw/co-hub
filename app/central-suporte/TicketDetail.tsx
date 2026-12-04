@@ -95,8 +95,7 @@ function ConteudoTicket({
   const equipe = suporte || role === "approver";
   const emAnalise = ticket.etapa === "novo" || ticket.etapa === "triagem";
   const podeTriar = suporte && emAnalise;
-  const exigeDecisaoDaDra = ticket.sistema === "cc-one" && isAccessCategory(ticket.categoria);
-  const podeDecidir = (podeTriar && !exigeDecisaoDaDra) ||
+  const podeDecidir = podeTriar ||
     (role === "approver" && ticket.etapa === "aguardando_dra" && canDecideForwarded);
   const podeIniciar = suporte && ticket.etapa === "aprovado";
   const podeConcluir = suporte && ticket.etapa === "em_execucao";

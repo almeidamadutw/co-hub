@@ -276,16 +276,6 @@ export async function POST(req: NextRequest) {
   if (action === "complete" && access.role !== "support") return failure("Somente o suporte pode registrar a execução.", 403);
   if (action === "complete" && !note && !(proof instanceof File)) return failure("Adicione um relato ou um print como comprovação.", 400);
 
-  if (access.role === "support" && (action === "approve" || action === "deny")) {
-    const { data: target, error } = await admin.from("suporte_tickets")
-      .select("sistema,categoria").eq("id", ticketId).maybeSingle();
-    if (error) return failure("Não foi possível consultar o chamado.", 503);
-    if (!target) return failure("Chamado não encontrado.", 404);
-    if (target.sistema === "cc-one" && isAccessCategory(target.categoria)) {
-      return failure("Encaminhe o pedido de acesso do Hub para a aprovadora.", 403);
-    }
-  }
-
   let proofPath: string | null = null;
   if (proof instanceof File) {
     if (action !== "complete") return failure("O print só pode ser anexado na conclusão.", 400);

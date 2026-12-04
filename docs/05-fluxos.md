@@ -3,7 +3,7 @@
 ## Abrir a fila pelo CEO Club Hub
 
 1. Entre no Hub e abra a fila de **Chamados**, **Pedidos de acesso** ou **Aprovações**. Para integrantes de suporte e aprovação com a permissão correspondente, o Hub abre a Central na aba escolhida. Um link para um chamado específico mantém o protocolo selecionado.
-2. Nos pedidos de acesso do **CEO Club Hub**, o suporte confere o usuário e a unidade e seleciona **Encaminhar à Dra. Luciana**. A aprovadora abre **Aprovações**, confere o chamado atribuído à sua conta e registra a decisão.
+2. Nos pedidos de acesso do **CEO Club Hub**, o suporte confere o usuário e a unidade. No detalhe do chamado, em **Próxima ação**, pode selecionar **Aprovar**, **Negar** ou **Encaminhar à Dra. Luciana** enquanto o chamado estiver recebido ou em triagem. Se encaminhar, a Dra. Luciana abre **Aprovações** e decide o chamado atribuído à conta dela.
 3. O suporte pode iniciar a execução do chamado aprovado. Se a sessão da fila expirar, reabra a fila pelo Hub. As ferramentas administrativas seguem seus próprios controles de acesso.
 
 ## Primeiro acesso e autenticação
