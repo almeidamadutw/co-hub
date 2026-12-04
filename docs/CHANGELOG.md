@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Aprovação direta de pedidos de acesso do Hub
+
+- O suporte pode aprovar, negar ou encaminhar um pedido de acesso recebido ou em triagem. Após encaminhar, a decisão cabe à Dra. Luciana quando o chamado estiver atribuído à conta dela. A decisão e a execução continuam em etapas próprias, com registro no histórico.
+- Build, lint dos arquivos alterados e oito testes de sessão da Central passaram. As transições foram verificadas com o Supabase simulado.
+
 ## 2026-12-04 — Nome da Central de Suporte
 
 - O título da Central na aba do navegador usa CEO Club Hub ao abrir a página e ao exibir o contador de avisos. A documentação e o texto sugerido para o modelo de WhatsApp usam o mesmo nome.

@@ -32,5 +32,5 @@ Perfis identificados: `mentor`, `mentorado`, `financeiro`, `suporte`. A gestão 
 ### Fila de chamados acessada pelo Hub
 
 - A entrada exige uma sessão vigente do Hub com vínculo de suporte ou aprovação na Central. Em cada requisição, a API valida a sessão e confere o papel atual do perfil nativo. O suporte acompanha a fila completa. A aprovadora acompanha os próprios pedidos e os encaminhados à sua conta.
-- Para pedidos de acesso do sistema `cc-one`, só a aprovadora destinatária pode aprovar ou negar o chamado encaminhado. O suporte faz a triagem e encaminha. Essa regra também vale ao entrar pela Mentoria com a conta nativa.
+- O suporte pode aprovar ou negar chamados recebidos ou em triagem, incluindo pedidos de acesso do CEO Club Hub. Depois do encaminhamento, somente a aprovadora destinatária pode registrar a decisão. Essas regras também valem ao entrar pela Mentoria com a conta nativa.
 - A sessão de chamados do Hub é aceita somente em `/api/central-suporte`. As ferramentas administrativas e a emissão de códigos da Mentoria exigem a autenticação própria dessas rotas.

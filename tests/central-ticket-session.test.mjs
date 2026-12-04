@@ -176,21 +176,18 @@ test("mudanças pela sessão de chamados exigem a origem da Central e o mesmo su
   assert.deepEqual(calls.map(c => c.key), [resolveKey, resolveKey]);
 });
 
-test("suporte encaminha decisões de acesso do Hub à aprovadora e mantém decisões comuns", async () => {
+test("suporte pode aprovar, negar ou encaminhar usando a mesma transição autorizada", async () => {
   identity();
-  for (const action of ["approve", "deny"]) {
-    routes.delete(transitionKey);
-    routes.set("GET suporte_tickets", [{ sistema: "cc-one", categoria: "acesso" }]);
-    assert.equal((await queue.POST(mutation(action))).status, 403);
-    assert.equal(calls.at(-1).params.get("id"), "eq." + ticketId);
-    routes.set(transitionKey, ticketId);
-    routes.set("GET suporte_tickets", [{ sistema: "mentoria", categoria: "acesso" }]);
+  routes.set(transitionKey, ticketId);
+  for (const action of ["approve", "deny", "forward"]) {
     assert.equal((await queue.POST(mutation(action))).status, 200);
     assert.equal(calls.at(-1).key, transitionKey);
     assert.equal(calls.at(-1).body.p_action, action);
     assert.equal(calls.at(-1).body.p_actor_id, userId);
     assert.equal(calls.at(-1).body.p_ticket_id, ticketId);
   }
+  routes.set(transitionKey, Response.json({ code: "PT409", message: "Etapa inválida" }, { status: 409 }));
+  assert.equal((await queue.POST(mutation("approve"))).status, 409);
 });
 
 test("uma decisão encaminhada fica disponível somente à aprovadora designada", async () => {
