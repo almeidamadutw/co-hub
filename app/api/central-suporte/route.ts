@@ -2,7 +2,8 @@ import { createHmac, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { criarClienteAdmin, erroConfig } from "@/utils/apiAuth";
-import { obterAcessoCentral } from "@/utils/centralSuporteServer";
+import { obterAcessoChamados } from "@/utils/centralSuporteServer";
+import { ticketCookie } from "@/utils/centralTicketSession";
 import { agendarEnvioWhatsAppSuporte } from "@/utils/centralSupportWhatsApp";
 import { emailDoLogin } from "@/utils/loginCEO";
 import { isAccessCategory, isMentoriaCodeCategory, isTicketId, parseCategory, parseSystem, parseUnit, type CentralAction, type CentralTicket } from "@/utils/centralSuporte";
@@ -23,7 +24,7 @@ const ticketFields = [
 const queueFields = "id,assunto,sistema,unidade,etapa,updated_at";
 const eventFields = "id,ticket_id,action,actor_id,actor_name,from_stage,to_stage,note,created_at";
 const messageFields = "id,ticket_id,autor_id,autor_nome,autor_role,mensagem,tipo,created_at";
-type Authorized = Extract<Awaited<ReturnType<typeof obterAcessoCentral>>, { ok: true }>;
+type Authorized = Extract<Awaited<ReturnType<typeof obterAcessoChamados>>, { ok: true }>;
 
 function failure(error: string, status: number) {
   return NextResponse.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
@@ -53,7 +54,7 @@ function stringField(value: unknown) {
 }
 
 function authenticated(req: NextRequest) {
-  return req.headers.has("authorization");
+  return req.headers.has("authorization") || req.cookies.has(ticketCookie) || req.headers.has("x-central-subject");
 }
 
 function limitedGuestBucket(req: NextRequest) {
@@ -82,14 +83,17 @@ function ticketScope(access: Authorized) {
 
 export async function GET(req: NextRequest) {
   if (erroConfig()) return failure("A Central precisa ser conectada ao banco deste ambiente.", 503);
-  const access = await obterAcessoCentral(req);
+  const access = await obterAcessoChamados(req);
   if (!access.ok) return failure(access.mensagem, access.status);
   const admin = criarClienteAdmin();
   const params = req.nextUrl.searchParams;
   const ticketId = params.get("ticket");
   const mode = params.get("mode");
   const scope = ticketScope(access);
-  if (mode === "role") return success({ role: access.role, approverConfigured: access.approverConfigured, tickets: [], nextPage: null });
+  if (mode === "role") return success({
+    role: access.role, approverConfigured: access.approverConfigured,
+    ticketSession: access.ticketSession, userId: access.userId, tickets: [], nextPage: null,
+  });
 
   if (ticketId && !isTicketId(ticketId)) return failure("Chamado inválido.", 400);
 
@@ -121,19 +125,22 @@ export async function GET(req: NextRequest) {
   }
 
   if (ticketId) {
-    let detailQuery = admin.from("suporte_tickets").select(ticketFields).eq("id", ticketId);
+    let detailQuery = admin.from("suporte_tickets").select(ticketFields + ",encaminhado_para_id").eq("id", ticketId);
     if (scope) detailQuery = detailQuery.or(scope);
     const { data: row, error: detailError } = await detailQuery.maybeSingle();
     if (detailError) return failure("Não foi possível consultar o chamado.", 503);
     if (!row) return failure("Chamado não encontrado.", 404);
-    const ticket = projectTicket(row, access.role);
+    const { encaminhado_para_id, ...fields } = row as unknown as Record<string, unknown>;
+    const ticket = projectTicket(fields, access.role);
+    const canDecideForwarded = access.role === "approver" && ticket.etapa === "aguardando_dra" &&
+      encaminhado_para_id === access.userId;
     const [events, messages] = await Promise.all([
       access.role === "requester" ? Promise.resolve({ data: [], error: null }) :
         admin.from("central_suporte_events").select(eventFields).eq("ticket_id", ticketId).order("event_sequence"),
       admin.from("suporte_ticket_mensagens").select(messageFields).eq("ticket_id", ticketId).order("created_at").order("id"),
     ]);
     if (events.error || messages.error) return failure("Não foi possível carregar o histórico.", 503);
-    return success({ ticket, events: events.data ?? [], messages: messages.data ?? [] });
+    return success({ ticket, canDecideForwarded, events: events.data ?? [], messages: messages.data ?? [] });
   }
 
   const page = Number(params.get("page") ?? "1");
@@ -187,7 +194,7 @@ export async function POST(req: NextRequest) {
   const contentLength = Number(req.headers.get("content-length") ?? "0");
   if (contentLength > (multipart ? storeLimit + 16 * 1024 : 32 * 1024)) return failure("O envio é grande demais.", 413);
 
-  const access = authenticated(req) ? await obterAcessoCentral(req) : null;
+  const access = authenticated(req) ? await obterAcessoChamados(req) : null;
   if (access && !access.ok) return failure(access.mensagem, access.status);
   if (multipart && access?.role !== "support") return failure("Sua conta não tem permissão para anexar comprovantes.", 403);
 
@@ -268,6 +275,16 @@ export async function POST(req: NextRequest) {
   if (action === "forward" && !access.approverConfigured) return failure("O login da aprovadora ainda precisa ser vinculado.", 409);
   if (action === "complete" && access.role !== "support") return failure("Somente o suporte pode registrar a execução.", 403);
   if (action === "complete" && !note && !(proof instanceof File)) return failure("Adicione um relato ou um print como comprovação.", 400);
+
+  if (access.role === "support" && (action === "approve" || action === "deny")) {
+    const { data: target, error } = await admin.from("suporte_tickets")
+      .select("sistema,categoria").eq("id", ticketId).maybeSingle();
+    if (error) return failure("Não foi possível consultar o chamado.", 503);
+    if (!target) return failure("Chamado não encontrado.", 404);
+    if (target.sistema === "cc-one" && isAccessCategory(target.categoria)) {
+      return failure("Encaminhe o pedido de acesso do Hub para a aprovadora.", 403);
+    }
+  }
 
   let proofPath: string | null = null;
   if (proof instanceof File) {

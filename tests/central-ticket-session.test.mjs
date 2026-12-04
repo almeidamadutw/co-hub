@@ -1,0 +1,208 @@
+// Execute com Node 22.15+ após npm ci: node --test tests/central-ticket-session.test.mjs
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createRequire, registerHooks } from "node:module";
+import { afterEach, beforeEach, test } from "node:test";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+
+const root = new URL("../", import.meta.url);
+const require = createRequire(import.meta.url);
+const { NextRequest } = require("next/server");
+const serverModules = new Map([
+  ["next/server", pathToFileURL(require.resolve("next/server")).href],
+  ["server-only", pathToFileURL(require.resolve("next/dist/compiled/server-only/empty")).href],
+]);
+// Reproduz a resolução dos módulos de servidor e do alias do Next no node:test.
+registerHooks({
+  resolve(id, context, next) {
+    if (id.startsWith("@/")) id = new URL(id.slice(2) + ".ts", root).href;
+    return next(serverModules.get(id) ?? id, context);
+  },
+  load(url, context, next) {
+    if (!url.startsWith(root.href) || !url.endsWith(".ts")) return next(url, context);
+    const source = ts.transpile(readFileSync(new URL(url), "utf8"), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+    return { format: "module", source, shortCircuit: true };
+  },
+});
+
+const entry = await import("../app/api/central-suporte/hub-session/route.ts");
+const queue = await import("../app/api/central-suporte/route.ts");
+const admin = await import("../app/api/central-suporte/administracao/route.ts");
+const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
+const central = "https://central.example.test";
+const db = "https://db.example.invalid";
+const path = "/api/central-suporte";
+const token = Buffer.alloc(32, 1).toString("base64url");
+const local = Buffer.alloc(32, 2).toString("base64url");
+const cookie = "__Host-central-hub=" + local;
+const userId = "aaaa0000-0000-4000-8000-000000000001";
+const ticketId = "cccc0000-0000-4000-8000-000000000003";
+const other = "bbbb0000-0000-4000-8000-000000000002";
+const actor = { userId, role: "support" };
+const expiresAt = new Date(Date.now() + 1_800_000).toISOString();
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+
+Object.assign(process.env, {
+  NEXT_PUBLIC_SUPABASE_URL: db,
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "fixture-public",
+  SUPABASE_SECRET_KEY: "fixture-private",
+});
+let routes, calls, unexpected;
+beforeEach((t) => {
+  routes = new Map();
+  calls = [];
+  unexpected = [];
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    const req = new Request(input, init);
+    const url = new URL(req.url);
+    const resource = url.pathname.replace(/^\/rest\/v1\//, "");
+    const key = req.method + " " + resource;
+    if (url.origin !== db || !routes.has(key)) {
+      unexpected.push([req.method, req.url]);
+      return Response.json({ code: "fixture", message: "Unexpected database call" }, { status: 500 });
+    }
+    const raw = await req.text();
+    calls.push({ key, params: url.searchParams, body: raw ? JSON.parse(raw) : null });
+    const result = routes.get(key);
+    return result instanceof Response ? result.clone() : Response.json(result);
+  });
+});
+afterEach(() => assert.deepEqual(unexpected, []));
+
+const exchangeKey = "POST rpc/hub_exchange_central_ticket_entry";
+const resolveKey = "POST rpc/hub_resolve_central_ticket_session";
+const profileKey = "POST rpc/central_suporte_access";
+const transitionKey = "POST rpc/central_suporte_transition";
+function identity(resolved = actor, nativeRole = resolved.role) {
+  routes.set(resolveKey, resolved);
+  routes.set(profileKey, [{ role: nativeRole, approver_configured: true }]);
+}
+function enter(form = { code: token, view: "chamados" }, origin = hub) {
+  return entry.POST(new NextRequest(central + path + "/hub-session", {
+    method: "POST", body: new URLSearchParams(form), headers: origin ? { origin } : {},
+  }));
+}
+function get(params, headers = { cookie }, endpoint = path) {
+  return new NextRequest(central + endpoint + "?" + new URLSearchParams(params), { headers });
+}
+function mutation(action, overrides = {}, endpoint = path) {
+  const headers = { cookie, origin: central, "x-central-subject": userId, "content-type": "application/json", ...overrides };
+  for (const key of Object.keys(headers)) if (headers[key] === null) delete headers[key];
+  return new NextRequest(central + endpoint, { method: "POST", headers, body: JSON.stringify({ action, ticketId, text: "Decisão de teste" }) });
+}
+
+test("a entrada aceita só o formulário do Hub, com código, fila e chamado válidos", async () => {
+  assert.equal(entry.GET, undefined);
+  for (const origin of ["", central, hub + ".example.test", hub + ":8080"]) {
+    assert.equal((await enter(undefined, origin)).status, 403);
+  }
+  for (const bad of ["", token.slice(1), token + "A", token.slice(1) + "/"]) {
+    assert.equal((await enter({ code: bad, view: "chamados" })).status, 400);
+  }
+  assert.equal((await enter({ code: token, view: "integracoes" })).status, 400);
+  assert.equal((await enter({ code: token, view: "acessos", ticket: "inválido" })).status, 400);
+  assert.equal((await enter([["code", token], ["view", "chamados"], ["view", "acessos"]])).status, 400);
+  assert.equal((await entry.POST(new NextRequest(central + path + "/hub-session", {
+    method: "POST", headers: { origin: hub, "content-type": "application/json" }, body: "{}",
+  }))).status, 415);
+});
+
+test("a troca envia apenas hashes e o redirecionamento 303 leva somente a fila e o chamado", async () => {
+  routes.set(exchangeKey, { ...actor, expiresAt });
+  for (const view of ["chamados", "acessos", "aprovacoes"]) {
+    const form = { code: token, view };
+    if (view === "aprovacoes") form.ticket = ticketId;
+    const res = await enter(form);
+    assert.equal(res.status, 303);
+    const destination = new URL(res.headers.get("location"), central);
+    const params = form.ticket ? { aba: view, ticket: ticketId } : { aba: view };
+    assert.equal(destination.href, central + "/central-suporte?" + new URLSearchParams(params));
+    const value = res.cookies.get("__Host-central-hub")?.value;
+    assert.match(value, /^[A-Za-z0-9_-]{43}$/);
+    assert.notEqual(value, token);
+    const setCookie = res.headers.get("set-cookie");
+    for (const flag of [/; HttpOnly/i, /; Secure/i, /; SameSite=Lax/i, /; Path=\/(?:;|$)/i]) assert.match(setCookie, flag);
+    assert.doesNotMatch(setCookie, /; Domain=/i);
+    assert.deepEqual(calls.at(-1).body, { p_code_hash: hash(token), p_local_hash: hash(value) });
+    assert.match(res.headers.get("cache-control"), /no-store/);
+    assert.equal(res.headers.get("referrer-policy"), "no-referrer");
+  }
+});
+
+test("a entrada recusa códigos já usados e vínculos sem sujeito ou papel de equipe", async () => {
+  for (const invalid of [{ userId: "inválido", role: "support" }, { userId, role: "requester" },
+    Response.json({ code: "PT401", message: "Entrada expirada" }, { status: 401 })]) {
+    routes.set(exchangeKey, invalid);
+    const res = await enter();
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get("set-cookie"), null);
+    assert.equal(res.headers.get("location"), null);
+  }
+});
+
+test("a descoberta verifica o vínculo e o papel nativo a cada consulta", async () => {
+  identity();
+  const request = () => queue.GET(get({ mode: "role" }));
+  const res = await request();
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.role, "support");
+  assert.equal(data.userId, userId);
+  assert.equal(data.ticketSession, true);
+  assert.deepEqual(calls.map(c => c.body), [{ p_local_hash: hash(local) }, { p_actor_id: userId }]);
+  identity(actor, "approver");
+  assert.equal((await request()).status, 403);
+  routes.set(resolveKey, Response.json({ code: "PT401", message: "Revogado" }, { status: 401 }));
+  assert.equal((await request()).status, 401);
+});
+
+test("o cookie só autoriza a fila; um bearer explícito tem precedência", async () => {
+  assert.equal((await admin.GET(get({}, { cookie }, path + "/administracao"))).status, 401);
+  assert.equal((await admin.POST(mutation("approve", {}, path + "/administracao"))).status, 401);
+  assert.equal((await queue.GET(get({ mode: "role" }, { cookie, authorization: "Basic inválido" }))).status, 401);
+});
+
+test("mudanças pela sessão de chamados exigem a origem da Central e o mesmo sujeito", async () => {
+  for (const origin of [null, hub, central + ".example.test"]) {
+    assert.equal((await queue.POST(mutation("approve", { origin }))).status, 403);
+  }
+  assert.equal(calls.length, 0);
+  routes.set(resolveKey, actor);
+  for (const subject of [null, other]) {
+    assert.equal((await queue.POST(mutation("approve", { "x-central-subject": subject }))).status, 401);
+  }
+  assert.deepEqual(calls.map(c => c.key), [resolveKey, resolveKey]);
+});
+
+test("suporte encaminha decisões de acesso do Hub à aprovadora e mantém decisões comuns", async () => {
+  identity();
+  for (const action of ["approve", "deny"]) {
+    routes.delete(transitionKey);
+    routes.set("GET suporte_tickets", [{ sistema: "cc-one", categoria: "acesso" }]);
+    assert.equal((await queue.POST(mutation(action))).status, 403);
+    assert.equal(calls.at(-1).params.get("id"), "eq." + ticketId);
+    routes.set(transitionKey, ticketId);
+    routes.set("GET suporte_tickets", [{ sistema: "mentoria", categoria: "acesso" }]);
+    assert.equal((await queue.POST(mutation(action))).status, 200);
+    assert.equal(calls.at(-1).key, transitionKey);
+    assert.equal(calls.at(-1).body.p_action, action);
+    assert.equal(calls.at(-1).body.p_actor_id, userId);
+    assert.equal(calls.at(-1).body.p_ticket_id, ticketId);
+  }
+});
+
+test("uma decisão encaminhada fica disponível somente à aprovadora designada", async () => {
+  routes.set("GET central_suporte_events", []);
+  routes.set("GET suporte_ticket_mensagens", []);
+  for (const [role, assigned, expected] of [["approver", userId, true], ["approver", other, false], ["support", userId, false]]) {
+    identity({ userId, role });
+    routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "aguardando_dra", encaminhado_para_id: assigned }]);
+    const res = await queue.GET(get({ ticket: ticketId }, { cookie, "x-central-subject": userId }));
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).canDecideForwarded, expected);
+    const detail = calls.findLast(c => c.key === "GET suporte_tickets");
+    if (role === "approver") assert.equal(detail.params.get("or"), `(encaminhado_para_id.eq.${userId},usuario_id.eq.${userId})`);
+  }
+});

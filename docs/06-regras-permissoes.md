@@ -28,3 +28,9 @@ Perfis identificados: `mentor`, `mentorado`, `financeiro`, `suporte`. A gestão 
 - Comprovantes ficam disponíveis apenas pela API autenticada. A URL do aviso de novo chamado no WhatsApp do suporte leva ao ticket e exige o login apropriado. O aviso utiliza texto genérico e o identificador do ticket.
 - Ao atender senha, código ou alteração de acesso, confirme a identidade por canal conhecido. Cadastre no histórico o que foi feito. Guarde códigos, credenciais e dados de pacientes fora dos tickets e comprovantes.
 - A emissão de código vinculada a um ticket da Mentoria exige a etapa **Em execução**, conta de destino elegível e confirmação da identidade. A Central registra a confirmação e a emissão no histórico. Entregue o código diretamente à pessoa identificada.
+
+### Fila de chamados acessada pelo Hub
+
+- A entrada exige uma sessão vigente do Hub com vínculo de suporte ou aprovação na Central. Em cada requisição, a API valida a sessão e confere o papel atual do perfil nativo. O suporte acompanha a fila completa. A aprovadora acompanha os próprios pedidos e os encaminhados à sua conta.
+- Para pedidos de acesso do sistema `cc-one`, só a aprovadora destinatária pode aprovar ou negar o chamado encaminhado. O suporte faz a triagem e encaminha. Essa regra também vale ao entrar pela Mentoria com a conta nativa.
+- A sessão de chamados do Hub é aceita somente em `/api/central-suporte`. As ferramentas administrativas e a emissão de códigos da Mentoria exigem a autenticação própria dessas rotas.

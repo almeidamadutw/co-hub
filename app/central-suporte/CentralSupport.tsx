@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { supabase } from "@/utils/supabase";
 import {
-  alphabeticalSupportOptions, centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory,
+  alphabeticalSupportOptions, centralCategories, centralStages, centralSystems, centralUnits, isAccessCategory, isMentoriaCodeCategory, isTicketId,
   notificationLabels, ticketReference,
   type CentralAction, type CentralCategory, type CentralEvent, type CentralMessage,
   type CentralNotification, type CentralRole, type CentralSystem, type CentralTicket, type CentralTicketSummary, type CentralUnit,
@@ -23,14 +23,16 @@ const pages = {
 } as const;
 const priorities = { baixa: "Baixa", media: "Média", alta: "Alta", urgente: "Urgente" };
 type Tab = keyof typeof pages;
-type Details = { ticket: CentralTicket; events: CentralEvent[]; messages: CentralMessage[] };
+type Session = { kind: "native"; token: string; id: string; key: string } | { kind: "hub"; id: string; key: string };
+type Details = { canDecideForwarded: boolean; ticket: CentralTicket; events: CentralEvent[]; messages: CentralMessage[] };
 type Initial = {
   initialSystem?: CentralSystem;
   initialUnit?: CentralUnit;
   initialCategory?: CentralCategory;
   initialTicket?: string;
   initialOpen: boolean;
-  initialTab: Exclude<Tab, "aprovacoes">;
+  hasTicketCookie: boolean;
+  initialTab: Tab;
   initialSearch?: string;
 };
 type View = { role: CentralRole; approverConfigured: boolean; tickets: CentralTicketSummary[]; nextPage: number | null };
@@ -50,18 +52,34 @@ function Icon({ name }: { name: keyof typeof icons }) {
   return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{icons[name]}</svg>;
 }
 
-async function request<T>(suffix = "", token?: string, data?: Record<string, unknown> | FormData): Promise<T> {
+class TicketApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+function transport(session?: Session | null | "probe") {
   const headers = new Headers();
-  if (token) headers.set("Authorization", "Bearer " + token);
+  if (session && session !== "probe") {
+    if (session.kind === "native") headers.set("Authorization", "Bearer " + session.token);
+    else headers.set("X-Central-Subject", session.id);
+  }
+  const credentials: RequestCredentials = session === "probe" || session?.kind === "hub" ? "same-origin" : "omit";
+  return { headers, credentials };
+}
+
+async function request<T>(suffix = "", session?: Session | null | "probe", data?: Record<string, unknown> | FormData): Promise<T> {
+  const { headers, credentials } = transport(session);
   if (data && !(data instanceof FormData)) headers.set("Content-Type", "application/json");
   const result = await fetch(api + suffix, {
-    headers, cache: "no-store", method: data ? "POST" : "GET",
+    headers, credentials, cache: "no-store", method: data ? "POST" : "GET",
     body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
   });
   const payload = await result.json().catch(() => null);
   if (!result.ok || !payload?.ok) {
-    if (result.status === 401) throw new Error("Sua sessão expirou. Entre novamente.");
-    throw new Error(payload?.error ?? "Não foi possível concluir a solicitação.");
+    if (result.status === 401 && session && session !== "probe" && session.kind === "hub") {
+      window.dispatchEvent(new CustomEvent("central-ticket-session-invalid", { detail: session.key }));
+    }
+    throw new TicketApiError(result.status, result.status === 401 ? "Sua sessão expirou. Entre novamente." :
+      payload?.error ?? "Não foi possível concluir a solicitação.");
   }
   return payload as T;
 }
@@ -167,11 +185,14 @@ function Empty({ icon = "tickets", children }: { icon?: keyof typeof icons; chil
 }
 
 export default function CentralSupport(initial: Initial) {
-  const [session, setSession] = useState<{ token: string; id: string } | null | undefined>(undefined);
-  const [tab, setTab] = useState<Tab>(initial.initialTab);
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [sessionError, setSessionError] = useState("");
+  const [requestedTab, setTab] = useState<Tab>(initial.initialTab);
   const [filters, setFilters] = useState<Filters>({ ...defaultFilters, busca: initial.initialSearch ?? "" });
   const [page, setPage] = useState(1);
   const [view, setView] = useState<View | null>(null);
+  const tab = (session?.kind === "hub" && (requestedTab === "integracoes" || requestedTab === "gerenciar-acessos")) ||
+    (requestedTab === "aprovacoes" && view?.role !== "support" && view?.role !== "approver") ? "chamados" : requestedTab;
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState("");
   const [selected, setSelected] = useState(initial.initialTicket ?? "");
@@ -188,11 +209,21 @@ export default function CentralSupport(initial: Initial) {
 
   useEffect(() => {
     let active = true;
-    const apply = (auth: { access_token: string; user: { id: string } } | null) => {
+    let generation = 0;
+    let preferHub = initial.hasTicketCookie;
+    let native: Extract<Session, { kind: "native" }> | null | undefined;
+    const apply = (next: Session | null | undefined) => {
       if (!active) return;
-      const nextId = auth?.user.id ?? null;
-      if (account.current !== nextId) {
-        account.current = nextId;
+      const nextKey = next?.key ?? null;
+      if (account.current !== nextKey) {
+        if (account.current) {
+          setSelected("");
+          setShowForm(false);
+          setFilters(defaultFilters);
+          setPage(1);
+          setTab("chamados");
+        }
+        account.current = nextKey;
         setView(null);
         setDetails(null);
         setNotifications([]);
@@ -203,87 +234,132 @@ export default function CentralSupport(initial: Initial) {
         setLoading(true);
         announced.current.clear();
       }
-      setSession((current) => current?.token === auth?.access_token && current?.id === nextId
-        ? current : auth ? { token: auth.access_token, id: auth.user.id } : null);
+      setSession(current => current?.key === next?.key && current?.kind === "native" &&
+        next?.kind === "native" && current.token === next.token ? current :
+        current?.kind === "hub" && next?.kind === "hub" && current.key === next.key ? current : next);
     };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, auth) => apply(auth));
-    void supabase.auth.getSession().then(({ data }) => apply(data.session)).catch(() => apply(null));
-    return () => { active = false; subscription.unsubscribe(); };
-  }, []);
+    const observeNative = (auth: { access_token: string; user: { id: string } } | null) => {
+      native = auth ? {kind:"native", token:auth.access_token, id:auth.user.id, key:"native:" + auth.user.id} : null;
+      if (!preferHub) apply(native);
+    };
+    // Every mutation is tied to this account. A failed call is never retried under another identity.
+    const resolveHub = async () => {
+      if (!initial.hasTicketCookie) return;
+      const current = ++generation;
+      try {
+        const value = await request<{ ticketSession?: boolean; userId?: string }>("?mode=role", "probe");
+        if (!active || current !== generation) return;
+        if (!value.ticketSession || !isTicketId(value.userId)) throw new TicketApiError(401, "Sessão indisponível.");
+        preferHub = true;
+        setSessionError("");
+        apply({kind:"hub", id:value.userId, key:"hub:" + value.userId});
+      } catch (error) {
+        if (!active || current !== generation) return;
+        if (error instanceof TicketApiError && [401, 403].includes(error.status)) {
+          preferHub = false;
+          setSessionError("");
+          apply(native);
+        } else {
+          preferHub = true;
+          apply(undefined);
+          setSessionError("Não foi possível verificar a sessão do Hub.");
+        }
+      }
+    };
+    const invalid = (event: Event) => {
+      if (!(event instanceof CustomEvent) || event.detail !== account.current) return;
+      preferHub = true;
+      apply(undefined);
+      void resolveHub();
+    };
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, auth) => observeNative(auth));
+    void supabase.auth.getSession().then(({ data }) => {
+      if (native === undefined) observeNative(data.session);
+    }).catch(() => { if (native === undefined) observeNative(null); });
+    void resolveHub();
+    window.addEventListener("focus", resolveHub);
+    window.addEventListener("central-ticket-session-invalid", invalid);
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+      window.removeEventListener("focus", resolveHub);
+      window.removeEventListener("central-ticket-session-invalid", invalid);
+    };
+  }, [initial.hasTicketCookie]);
 
   const refreshList = useCallback(async (previous?: () => boolean) => {
-    if (!session?.token) return;
+    if (!session) return;
     const params = new URLSearchParams({ page: String(page), aba: tab });
     const adminTab = tab === "gerenciar-acessos" || tab === "integracoes";
     Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key, value); });
     if (tab === "aprovacoes") params.set("etapa", "aguardando_dra");
     try {
-      const data = await request<View>(adminTab ? "?mode=role" : "?" + params, session.token);
-      if (previous?.() || account.current !== session.id) return;
+      const data = await request<View>(adminTab ? "?mode=role" : "?" + params, session);
+      if (previous?.() || account.current !== session.key) return;
       setView(data);
       setListError("");
     } catch (error) {
-      if (!previous?.() && account.current === session.id) setListError(describe(error));
+      if (!previous?.() && account.current === session.key) setListError(describe(error));
     } finally {
-      if (!previous?.() && account.current === session.id) setLoading(false);
+      if (!previous?.() && account.current === session.key) setLoading(false);
     }
-  }, [session?.token, session?.id, filters, tab, page]);
+  }, [session, filters, tab, page]);
 
   useEffect(() => {
-    if (!session?.token) return;
+    if (!session) return;
     let cancelled = false;
     const timer = window.setTimeout(() => void refreshList(() => cancelled), filters.busca ? 250 : 0);
     const interval = window.setInterval(() => void refreshList(() => cancelled), 20000);
     return () => { cancelled = true; window.clearTimeout(timer); window.clearInterval(interval); };
-  }, [session?.token, refreshList, filters.busca]);
+  }, [session, refreshList, filters.busca]);
 
   const refreshDetails = useCallback(async (id: string, previous?: () => boolean) => {
-    if (!session?.token) return false;
+    if (!session) return false;
     try {
-      const data = await request<Details>("?ticket=" + encodeURIComponent(id), session.token);
-      if (!previous?.() && account.current === session.id) { setDetails(data); setDetailError(""); }
+      const data = await request<Details>("?ticket=" + encodeURIComponent(id), session);
+      if (!previous?.() && account.current === session.key) { setDetails(data); setDetailError(""); }
       return true;
     } catch (error) {
-      if (!previous?.() && account.current === session.id) setDetailError(describe(error));
+      if (!previous?.() && account.current === session.key) setDetailError(describe(error));
       return false;
     }
-  }, [session?.token, session?.id]);
+  }, [session]);
 
   const refreshNotifications = useCallback(async () => {
-    if (!session?.token) return;
-    const data = await request<{ notifications: CentralNotification[] }>("?mode=notifications", session.token);
-    if (account.current === session.id) setNotifications(data.notifications);
-  }, [session?.token, session?.id]);
+    if (!session) return;
+    const data = await request<{ notifications: CentralNotification[] }>("?mode=notifications", session);
+    if (account.current === session.key) setNotifications(data.notifications);
+  }, [session]);
 
   useEffect(() => {
-    if (!session?.token || !selected) return;
+    if (!session || !selected) return;
     let cancelled = false;
     void refreshDetails(selected, () => cancelled).then(async (visible) => {
       if (!visible || cancelled) return;
       try {
-        await request("", session.token, { action: "read", ticketId: selected });
+        await request("", session, { action: "read", ticketId: selected });
         if (!cancelled) await refreshNotifications();
       } catch { /* Reading a ticket does not depend on notification state. */ }
     });
     const interval = window.setInterval(() => void refreshDetails(selected, () => cancelled), 20000);
     return () => { cancelled = true; window.clearInterval(interval); };
-  }, [selected, session?.token, refreshDetails, refreshNotifications]);
+  }, [selected, session, refreshDetails, refreshNotifications]);
 
   const role = view?.role;
 
   useEffect(() => {
-    if (!session?.token || !role || role === "requester") return;
+    if (!session || !role || role === "requester") return;
     const get = () => void refreshNotifications().catch(() => undefined);
     get();
     const interval = window.setInterval(get, 12000);
     window.addEventListener("focus", get);
     return () => { window.clearInterval(interval); window.removeEventListener("focus", get); };
-  }, [session?.token, role, refreshNotifications]);
+  }, [session, role, refreshNotifications]);
 
   const unread = notifications.filter((item) => !item.read_at);
 
   useEffect(() => {
-    if (!session?.token) return;
+    if (!session) return;
     const unread = notifications.filter((item) => !item.read_at);
     document.title = unread.length ? `(${unread.length}) ${baseTitle}` : baseTitle;
     if (!("Notification" in window)) return () => { document.title = baseTitle; };
@@ -302,7 +378,7 @@ export default function CentralSupport(initial: Initial) {
       } catch { /* The counter remains available when a browser blocks desktop banners. */ }
     }
     return () => { document.title = baseTitle; };
-  }, [session?.token, notifications, browserPermission]);
+  }, [session, notifications, browserPermission]);
 
   function setFilter(key: keyof Filters, value: string) {
     setPage(1);
@@ -331,13 +407,13 @@ export default function CentralSupport(initial: Initial) {
     const url = new URL(window.location.href);
     url.search = new URLSearchParams({ ticket: id }).toString();
     window.history.replaceState(window.history.state, "", url);
-    if (selected === id && session?.token) void request("", session.token, { action: "read", ticketId: id }).then(refreshNotifications).catch(() => undefined);
+    if (selected === id && session) void request("", session, { action: "read", ticketId: id }).then(refreshNotifications).catch(() => undefined);
     if (window.matchMedia("(max-width: 900px)").matches) window.setTimeout(() => detailPanel.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 70);
   }
 
   async function create(body: Record<string, unknown>) {
-    const result = await request<{ id: string }>("", session?.token, body);
-    if (session?.token) {
+    const result = await request<{ id: string }>("", session, body);
+    if (session && account.current === session.key) {
       setNotice("Chamado " + ticketReference(result.id) + " criado.");
       selectTicket(result.id);
       await refreshList();
@@ -346,7 +422,7 @@ export default function CentralSupport(initial: Initial) {
   }
 
   async function ticketAction(action: CentralAction, text?: string, proof?: File) {
-    if (!selected || !session?.token) return;
+    if (!selected || !session) return;
     let body: Record<string, unknown> | FormData = { action, ticketId: selected, text };
     if (proof) {
       body = new FormData();
@@ -355,21 +431,23 @@ export default function CentralSupport(initial: Initial) {
       body.set("text", text ?? "");
       body.set("proof", proof);
     }
-    await request("", session.token, body);
+    await request("", session, body);
     await Promise.all([refreshDetails(selected), refreshList()]);
   }
 
   async function openProof() {
-    if (!selected || !session?.token) return;
+    if (!selected || !session) return;
     const windowForProof = window.open("about:blank", "_blank");
     if (!windowForProof) throw new Error("Permita abrir uma nova aba para ver o comprovante.");
     windowForProof.opener = null;
     try {
       const result = await fetch(api + "?mode=proof&ticket=" + encodeURIComponent(selected), {
-        headers: { Authorization: "Bearer " + session.token }, cache: "no-store",
+        ...transport(session), cache: "no-store",
       });
       if (!result.ok) throw new Error("Não foi possível abrir o comprovante.");
-      const image = URL.createObjectURL(await result.blob());
+      const blob = await result.blob();
+      if (account.current !== session.key) throw new Error("A conta em uso mudou.");
+      const image = URL.createObjectURL(blob);
       windowForProof.location.href = image;
       window.setTimeout(() => URL.revokeObjectURL(image), 60000);
     } catch (error) {
@@ -383,7 +461,7 @@ export default function CentralSupport(initial: Initial) {
   const login = "/login?retorno=" + encodeURIComponent(loginReturn);
   const isStaff = view?.role === "support" || view?.role === "approver";
   const adminSection = tab === "gerenciar-acessos" ? "accounts" : tab === "integracoes" ? "integrations" : null;
-  const navigation: Tab[] = view?.role === "support"
+  const navigation: Tab[] = view?.role === "support" && session?.kind === "native"
     ? ["chamados", "acessos", "aprovacoes", "gerenciar-acessos", "integracoes"]
     : isStaff ? ["chamados", "acessos", "aprovacoes"] : ["chamados", "acessos"];
   const accessCategories = Object.fromEntries(Object.entries(centralCategories).filter(([key]) => isAccessCategory(key)));
@@ -417,7 +495,7 @@ export default function CentralSupport(initial: Initial) {
             </section>}
           </div>}
           {session === null && <Link className={styles.login} href={login}>Entrar</Link>}
-          {session && <Link className={styles.login} href="/login">Minha área</Link>}
+          {session?.kind === "native" && <Link className={styles.login} href="/login">Minha área</Link>}
         </div>
       </div>
     </header>
@@ -427,7 +505,7 @@ export default function CentralSupport(initial: Initial) {
         <div><h1>Central de Suporte</h1><p>{isStaff ? "Acompanhe chamados, acessos e aprovações em uma única fila." : "Abra pedidos de acesso, mudança ou ajuda com os sistemas."}</p></div>
         {session && <button type="button" className={styles.primary} onClick={() => { if (adminSection) changeTab("chamados"); setShowForm(true); setNotice(""); }}><Icon name="plus" /> Novo chamado</button>}
       </section>
-      {session === undefined ? <p className={styles.hint} role="status">Verificando sua sessão…</p> : session === null ? (
+      {session === undefined ? <div className={styles.hint} role="status">{sessionError ? <>{sessionError} <button type="button" className={styles.textButton} onClick={() => window.location.reload()}>Tentar novamente</button></> : "Verificando sua sessão…"}</div> : session === null ? (
         <div className={styles.guest}>
           {initial.initialTicket || adminSection ? <Empty icon="shield"><h2>{adminSection ? "Entre com seu acesso de suporte" : "Entre para ver o chamado"}</h2>
             <p>{adminSection ? "A gestão de contas e integrações está disponível para a equipe de suporte." : "A decisão e o histórico ficam disponíveis para a conta autorizada."}</p><Link className={styles.primary} href={login}>{adminSection ? "Entrar na Central" : "Entrar e abrir chamado"}</Link></Empty> :
@@ -447,7 +525,7 @@ export default function CentralSupport(initial: Initial) {
               </button>)}
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
-          {adminSection ? (view?.role === "support"
+          {adminSection ? (view?.role === "support" && session.kind === "native"
             ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} />
             : <Empty icon="shield">
               <h2>{loading ? "Verificando permissões…" : "Área de suporte"}</h2>
@@ -459,7 +537,7 @@ export default function CentralSupport(initial: Initial) {
                 <div><h2 id="queue-title">{tab === "chamados" && !isStaff ? "Meus chamados" : pages[tab]}</h2>
                   {tab === "acessos" && <p>Senha, códigos, ativações e alterações de perfil.</p>}
                   {tab === "aprovacoes" && <p>Chamados encaminhados à Dra. Luciana.</p>}</div>
-                {tab === "acessos" && view?.role === "support" && <button className={styles.textButton} type="button" onClick={() => changeTab("gerenciar-acessos")}>Gerenciar contas</button>}
+                {tab === "acessos" && view?.role === "support" && session.kind === "native" && <button className={styles.textButton} type="button" onClick={() => changeTab("gerenciar-acessos")}>Gerenciar contas</button>}
               </div>
               <div className={styles.filters}>
                 <label className={styles.search}><Icon name="search" /><input type="search" aria-label="Buscar chamados" value={filters.busca}
@@ -496,9 +574,9 @@ export default function CentralSupport(initial: Initial) {
               </div>}
             </section>
             <div className={styles.detail} ref={detailPanel}>
-              {showForm ? <FormCard key="signed-in" initial={initial} guest={false} onSend={create} onClose={() => setShowForm(false)} /> :
+              {showForm ? <FormCard key={session.key} initial={initial} guest={false} onSend={create} onClose={() => setShowForm(false)} /> :
                 selected ? (detailError ? <Empty><h2>Chamado indisponível</h2><p role="alert">{detailError}</p></Empty> :
-                  current && view ? <TicketDetail key={selected} ticket={current.ticket} events={current.events} messages={current.messages} role={view.role}
+                  current && view ? <TicketDetail key={session.key + selected} ticketOnly={session.kind === "hub"} canDecideForwarded={current.canDecideForwarded} ticket={current.ticket} events={current.events} messages={current.messages} role={view.role}
                     approverConfigured={view.approverConfigured} onAction={ticketAction} onOpenProof={openProof} /> :
                     <Empty><p role="status">Carregando chamado…</p></Empty>) :
                 <Empty><h2>Selecione um chamado</h2><p>Veja os detalhes, a etapa atual e o histórico.</p></Empty>}
