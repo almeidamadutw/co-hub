@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Fila e aprovações pelo CEO Club Hub
+
+- A Central recebe a sessão do Hub em uma entrada exclusiva de chamados e abre a fila selecionada. O encaminhamento de pedidos de acesso do Hub exige a decisão da aprovadora atribuída. A autorização de administração e emissão de códigos continua exigindo a sessão nativa da Mentoria.
+
 ## 2026-12-04 — Usuário do Hub nos pedidos de acesso
 
 - O formulário de suporte vincula o usuário `@ceoclubhub` ao chamado de acesso e exibe o vínculo no detalhe para conferência. A validação local cobriu abertura com e sem sessão, rejeição de dados inválidos, leitura do chamado e pedidos dos demais fluxos com Supabase simulado. Build e lint dos arquivos alterados passaram.

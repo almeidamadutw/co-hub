@@ -64,3 +64,11 @@ A verificação local dos seletores com dados fictícios confirmou a ordem de A 
 Na revisão local, build do Next.js, TypeScript e lint direcionado passaram. Testes em PostgreSQL isolado verificaram preservação do histórico, permissões por perfil, aprovação, negativa, comprovação privada, limites e reenvio do formulário público e reprocessamento da fila. Em Chromium com contas e chamados fictícios, foram conferidos o pedido aberto sem sessão, os filtros de Acessos, o encaminhamento, o link que retorna ao chamado após o login, a aprovação e a comprovação. A entrega real de avisos e a homologação no ambiente da clínica permanecem pendentes.
 
 No Storage gerenciado, o executor da migração pode não ser dono de `storage.objects`. Nesse caso, a criação do bucket privado só prossegue com RLS ativo e com as políticas permissivas de biblioteca e materiais verificadas pela migração. Acesso aos comprovantes é feito no servidor. Revise essas políticas antes de ampliar o acesso a novos buckets.
+
+## Integração da fila com o Hub
+
+A Central depende das funções do banco compartilhado definidas em `20261204142423_hub_central_ticket_sessions.sql` no repositório do Hub. O Hub envia o código de entrada por formulário HTTPS para `/api/central-suporte/hub-session`; o servidor aceita a origem de prévia nominal configurada em `utils/centralTicketSession.ts`. A aplicação troca o código no servidor e redireciona para a aba solicitada. O navegador recebe um cookie protegido de até 30 minutos. A expiração da sessão do Hub ou a revogação de acesso impedem novas operações na fila.
+
+Para homologar, entre no Hub com contas de teste diferentes para suporte e aprovação. Encaminhe um pedido de acesso do Hub, decida com a conta destinatária e abra a execução pelo suporte. Confira também o formulário público e o login nativo da Mentoria. Ao habilitar outro domínio do Hub, revise a origem autorizada do formulário antes de publicar.
+
+Com Node 22.15 ou superior e as dependências instaladas, execute `node --test tests/central-ticket-session.test.mjs`. Os oito testes usam os handlers reais do Next e respostas simuladas do Supabase. Cobrem origem, código, vínculo de perfil, escopo da sessão, atribuição das decisões e permissões nas transições. Build de produção, TypeScript e lint direcionado também passaram na verificação local.

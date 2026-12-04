@@ -1,5 +1,11 @@
 # Fluxos operacionais passo a passo
 
+## Abrir a fila pelo CEO Club Hub
+
+1. Entre no Hub e abra a fila de **Chamados**, **Pedidos de acesso** ou **Aprovações**. Para integrantes de suporte e aprovação com a permissão correspondente, o Hub abre a Central na aba escolhida. Um link para um chamado específico mantém o protocolo selecionado.
+2. Nos pedidos de acesso do **CEO Club Hub**, o suporte confere o usuário e a unidade e seleciona **Encaminhar à Dra. Luciana**. A aprovadora abre **Aprovações**, confere o chamado atribuído à sua conta e registra a decisão.
+3. O suporte pode iniciar a execução do chamado aprovado. Se a sessão da fila expirar, reabra a fila pelo Hub. As ferramentas administrativas seguem seus próprios controles de acesso.
+
 ## Primeiro acesso e autenticação
 Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Novo acesso**. Informe a unidade e o usuário completo, por exemplo `nome@ceoclubhub`. Se o acesso abranger mais de uma unidade, selecione **Hub · todas as unidades**. O suporte e a aprovadora podem conferir o usuário no detalhe do chamado antes de iniciar a execução.
 

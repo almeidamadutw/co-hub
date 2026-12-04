@@ -42,6 +42,7 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 
 | Tema | Estado | Ação |
 | --- | --- | --- |
+| Entrada na fila pelo CEO Club Hub | Implementada para suporte e aprovação, com vínculo ao perfil nativo | Homologar o encaminhamento e a decisão com duas contas de teste no domínio publicado. |
 | Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
 | Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
 | WhatsApp | Processador e fila implementados | Confirmar remetente, número do suporte, modelo aprovado de novo chamado e agendamento. Homologar com um número de teste. |

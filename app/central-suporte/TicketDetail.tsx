@@ -63,6 +63,8 @@ type TicketDetailProps = {
   messages: CentralMessage[];
   role: CentralRole;
   approverConfigured: boolean;
+  ticketOnly: boolean;
+  canDecideForwarded: boolean;
   onAction: (action: CentralAction, text?: string, proof?: File) => Promise<void>;
   onOpenProof: () => Promise<void>;
 };
@@ -74,7 +76,7 @@ export function TicketDetail(props: TicketDetailProps) {
 export default TicketDetail;
 
 function ConteudoTicket({
-  ticket, events, messages, role, approverConfigured, onAction, onOpenProof,
+  ticket, events, messages, role, approverConfigured, ticketOnly, canDecideForwarded, onAction, onOpenProof,
 }: TicketDetailProps) {
   const detalheId = useId();
   const [formulario, setFormulario] = useState<"deny" | "complete" | null>(null);
@@ -92,23 +94,25 @@ function ConteudoTicket({
   const suporte = role === "support";
   const equipe = suporte || role === "approver";
   const emAnalise = ticket.etapa === "novo" || ticket.etapa === "triagem";
-  const podeDecidir = (suporte && emAnalise) ||
-    (role === "approver" && ticket.etapa === "aguardando_dra");
+  const podeTriar = suporte && emAnalise;
+  const exigeDecisaoDaDra = ticket.sistema === "cc-one" && isAccessCategory(ticket.categoria);
+  const podeDecidir = (podeTriar && !exigeDecisaoDaDra) ||
+    (role === "approver" && ticket.etapa === "aguardando_dra" && canDecideForwarded);
   const podeIniciar = suporte && ticket.etapa === "aprovado";
   const podeConcluir = suporte && ticket.etapa === "em_execucao";
   const aguardaDra = suporte && ticket.etapa === "aguardando_dra";
   const encerrado = ticket.etapa === "negado" || ticket.etapa === "concluido";
   const podeResponder = !encerrado;
-  const temControles = podeDecidir || podeIniciar || podeConcluir || aguardaDra;
+  const temControles = podeTriar || podeDecidir || podeIniciar || podeConcluir || aguardaDra;
   const categoria = parseCategory(ticket.categoria);
   const categoriaLabel = categoria ? centralCategories[categoria] : nomeCategoriaTicket(ticket.categoria);
   const accessTab = isAccessCategory(ticket.categoria) ? "gerenciar-acessos" : "integracoes";
-  const canManage = podeConcluir && Boolean(ticket.unidade) &&
+  const canManage = !ticketOnly && podeConcluir && Boolean(ticket.unidade) &&
     (accessTab === "gerenciar-acessos" || ["mudanca", "bug", "problema_tecnico"].includes(String(ticket.categoria)));
   const adminLink = "/central-suporte?" + new URLSearchParams({
     aba: accessTab, sistema: ticket.sistema, unidade: ticket.unidade ?? "", ticket: ticket.id,
   });
-  const podeAbrirEmissao = podeConcluir && ticket.sistema === "mentoria" &&
+  const podeAbrirEmissao = !ticketOnly && podeConcluir && ticket.sistema === "mentoria" &&
     categoria && categoriasCodigo.has(categoria);
 
   async function copiarLinkAprovacao() {
@@ -263,19 +267,19 @@ function ConteudoTicket({
                 </label>}
               </>
             )}
-            {formulario === null && (podeDecidir || podeIniciar || podeConcluir) && (
+            {formulario === null && (podeTriar || podeDecidir || podeIniciar || podeConcluir) && (
               <div className={styles.actions}>
-                {podeDecidir && (
+                {(podeTriar || podeDecidir) && (
                   <>
-                    <button
+                    {podeDecidir && <button
                       type="button"
                       className={styles.primary}
                       disabled={pendente}
                       onClick={() => void executar(() => onAction("approve"))}
                     >
                       Aprovar
-                    </button>
-                    {suporte && (
+                    </button>}
+                    {podeTriar && (
                       <button
                         type="button"
                         className={styles.secondary}
@@ -285,7 +289,7 @@ function ConteudoTicket({
                         Encaminhar à Dra. Luciana
                       </button>
                     )}
-                    {suporte && ticket.etapa === "novo" && (
+                    {podeTriar && ticket.etapa === "novo" && (
                       <button
                         type="button"
                         className={styles.secondary}
@@ -295,9 +299,9 @@ function ConteudoTicket({
                         Iniciar triagem
                       </button>
                     )}
-                    <button type="button" className={styles.danger} disabled={pendente} onClick={() => abrirFormulario("deny")}>
+                    {podeDecidir && <button type="button" className={styles.danger} disabled={pendente} onClick={() => abrirFormulario("deny")}>
                       Negar
-                    </button>
+                    </button>}
                   </>
                 )}
                 {podeIniciar && (
@@ -320,7 +324,7 @@ function ConteudoTicket({
                 )}
               </div>
             )}
-            {podeDecidir && suporte && !approverConfigured && (
+            {podeTriar && !approverConfigured && (
               <p className={styles.note}>O encaminhamento estará disponível após vincular a conta da Dra. Luciana à Central.</p>
             )}
             {formulario === "deny" && podeDecidir && (
