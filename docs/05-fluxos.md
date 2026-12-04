@@ -1,6 +1,8 @@
 # Fluxos operacionais passo a passo
 
 ## Primeiro acesso e autenticação
+Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Novo acesso**. Informe a unidade e o usuário completo, por exemplo `nome@ceoclubhub`. Se o acesso abranger mais de uma unidade, selecione **Hub · todas as unidades**. O suporte e a aprovadora podem conferir o usuário no detalhe do chamado antes de iniciar a execução.
+
 1. Em **Acessar plataforma**, informe seu login no formato `nome@ceoclubmentoria` e sua senha. Ajuste **Manter conectado** e selecione **Entrar**. O sistema abre a área do seu perfil.
 2. Para recuperar o acesso, abra **Ativar ou recuperar acesso**, informe o login e selecione **Solicitar código ao suporte**. Pedidos repetidos utilizam o chamado aberto.
 3. O suporte confirma a identidade da pessoa por um canal já conhecido. Em **Reset de senha**, seleciona a conta ativa e usa **Gerar código**. Entregue o código diretamente à pessoa.
