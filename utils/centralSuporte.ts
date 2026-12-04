@@ -15,6 +15,8 @@ export const centralSystems = {
   "re-human": "RE-HUMAN · RH",
 } as const;
 
+export const centralSupportTitle = `Central de Suporte | ${centralSystems["cc-one"]}`;
+
 export const centralUnits = {
   sorocaba: "Sorocaba",
   salto: "Salto",

@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import CentralSupport from "./CentralSupport";
-import { isTicketId, parseCategory, parseSystem, parseUnit } from "@/utils/centralSuporte";
+import { centralSupportTitle, isTicketId, parseCategory, parseSystem, parseUnit } from "@/utils/centralSuporte";
 
 export const metadata: Metadata = {
-  title: "Central de Suporte | CEO Club One",
+  title: centralSupportTitle,
   robots: { index: false, follow: false },
 };
 

@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Nome da Central de Suporte
+
+- O título da Central na aba do navegador usa CEO Club Hub ao abrir a página e ao exibir o contador de avisos. A documentação e o texto sugerido para o modelo de WhatsApp usam o mesmo nome.
+- O build, o lint dos arquivos alterados e os oito testes de sessão da Central passaram. O título foi conferido na página renderizada localmente.
+
 ## 2026-12-04 — Fila e aprovações pelo CEO Club Hub
 
 - A Central recebe a sessão do Hub em uma entrada exclusiva de chamados e abre a fila selecionada. O encaminhamento de pedidos de acesso do Hub exige a decisão da aprovadora atribuída. A autorização de administração e emissão de códigos continua exigindo a sessão nativa da Mentoria.
@@ -17,7 +22,7 @@
 - Adicionadas as abas de gestão de contas e integrações para o suporte. As alterações são vinculadas a chamados aprovados, com registro no histórico.
 - Redirecionadas as telas antigas de acessos da Mentoria para a Central. Os conectores de outros sistemas exigem configuração e homologação por unidade.
 
-## 2026-12-01 — Central de Suporte do CEO Club One
+## 2026-12-01 — Central de Suporte do CEO Club Hub
 
 - Criada a fila de tickets da Mentoria e dos sistemas da clínica, com aba Acessos e filtros por sistema, unidade, categoria, etapa, prioridade e situação da identidade.
 - Adicionadas a decisão pelo suporte, a aprovação encaminhada à Dra. Luciana, a exigência de comprovante na conclusão e o histórico de movimentação.

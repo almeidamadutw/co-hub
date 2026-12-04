@@ -38,10 +38,11 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 - Pendente: homologação visual em dispositivos reais, verificação das áreas que possuam layouts próprios e testes funcionais autenticados da emissão, expiração, cópia e consumo de OTP.
 - A marca prateada oficial foi enviada em PNG com fundo preto; a substituição do símbolo provisório ainda depende de disponibilizar uma versão transparente incorporável ao repositório, preservando o traço oficial.
 
-## Central de Suporte do CEO Club One
+## Central de Suporte do CEO Club Hub
 
 | Tema | Estado | Ação |
 | --- | --- | --- |
+| Nome da Central na aba do navegador | Implementado no título inicial e com o contador de notificações | Conferir após o deploy e revisar o texto do modelo de WhatsApp cadastrado na Meta. |
 | Entrada na fila pelo CEO Club Hub | Implementada para suporte e aprovação, com vínculo ao perfil nativo | Homologar o encaminhamento e a decisão com duas contas de teste no domínio publicado. |
 | Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
 | Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
