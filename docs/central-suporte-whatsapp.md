@@ -51,6 +51,8 @@ select cron.schedule(
 
 ## Verificação e acompanhamento
 
+Em **CEO Club Hub → Suporte → Integrações → Central de Suporte**, use **Atualizar status** para conferir a configuração e os avisos na fila. Quando o remetente está configurado e há avisos pendentes, **Processar avisos pendentes** aciona a mesma rotina do agendamento para até 12 avisos elegíveis. A rotina respeita o horário da próxima tentativa e registra os resultados no histórico do chamado.
+
 1. Em um ambiente de teste, use o remetente e o número de homologação aceitos pela Meta.
 2. Abra um ticket e confira o aviso no WhatsApp do suporte, o link e o login. Se a homologação usar outro domínio, crie o modelo de teste com esse domínio.
 3. Encaminhe o ticket e registre uma decisão. Confira a sinalização na Central e confirme que a fila do WhatsApp contém somente o aviso inicial.

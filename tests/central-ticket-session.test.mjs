@@ -30,6 +30,7 @@ registerHooks({
 const entry = await import("../app/api/central-suporte/hub-session/route.ts");
 const queue = await import("../app/api/central-suporte/route.ts");
 const admin = await import("../app/api/central-suporte/administracao/route.ts");
+const integration = await import("../app/api/hub/integrations/route.ts");
 const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
 const central = "https://central.example.test";
 const db = "https://db.example.invalid";
@@ -92,6 +93,81 @@ function mutation(action, overrides = {}, endpoint = path) {
   for (const key of Object.keys(headers)) if (headers[key] === null) delete headers[key];
   return new NextRequest(central + endpoint, { method: "POST", headers, body: JSON.stringify({ action, ticketId, text: "Decisão de teste" }) });
 }
+
+const integrationSecret = "central-integration-auth-fixture-0001";
+const integrationsSubject = { id: other, subject: userId, units: ["salto", "sorocaba", "mentoria", "outra"] };
+function integrationCall(action, { system = "central", actor = integrationsSubject, input = {}, secret = integrationSecret } = {}) {
+  return integration.POST(new Request(central + "/api/hub/integrations", {
+    method: "POST",
+    headers: { authorization: "Bearer " + secret, "content-type": "application/json" },
+    body: JSON.stringify({ system, action, input, actor }),
+  }));
+}
+
+test("o conector de integrações exige credencial própria e o papel atual de suporte global", async t => {
+  const previous = process.env.HUB_INTEGRATIONS_SECRET;
+  process.env.HUB_INTEGRATIONS_SECRET = integrationSecret;
+  t.after(() => {
+    if (previous === undefined) delete process.env.HUB_INTEGRATIONS_SECRET;
+    else process.env.HUB_INTEGRATIONS_SECRET = previous;
+  });
+  assert.equal((await integrationCall("status", { secret: "invalid" })).status, 401);
+  assert.equal((await integrationCall("status", { actor: { ...integrationsSubject, units: ["salto"] } })).status, 403);
+  assert.equal((await integrationCall("status", { input: { unit: "salto" } })).status, 400);
+  assert.equal((await integrationCall("whatsapp-process", { system: "mentoria" })).status, 404);
+  assert.equal(calls.length, 0);
+  routes.set("POST rpc/central_suporte_role", "approver");
+  assert.equal((await integrationCall("status")).status, 403);
+  routes.set("POST rpc/central_suporte_role", "support");
+  const response = await integrationCall("status", { system: "mentoria" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { provider: "supabase", status: "ready" });
+  assert.match(response.headers.get("cache-control"), /no-store/);
+});
+
+test("o conector confere no Vault o hash quando a credencial está no banco compartilhado", async t => {
+  const previous = process.env.HUB_INTEGRATIONS_SECRET;
+  delete process.env.HUB_INTEGRATIONS_SECRET;
+  t.after(() => {
+    if (previous !== undefined) process.env.HUB_INTEGRATIONS_SECRET = previous;
+  });
+  const verify = "POST rpc/hub_verify_integration_secret";
+  routes.set(verify, false);
+  assert.equal((await integrationCall("status", { system: "mentoria", secret: token })).status, 401);
+  assert.deepEqual(calls[0].body, { p_system: "mentoria", p_digest: hash(token) });
+  routes.set(verify, true);
+  routes.set("POST rpc/central_suporte_role", "support");
+  assert.equal((await integrationCall("status", { system: "mentoria", secret: token })).status, 200);
+});
+
+test("o Hub consulta a fila e reutiliza o processamento do WhatsApp sem devolver segredos", async t => {
+  const settings = {
+    HUB_INTEGRATIONS_SECRET: integrationSecret,
+    CENTRAL_SUPPORT_WHATSAPP_ENABLED: "1",
+    CENTRAL_SUPPORT_WHATSAPP_TOKEN: "fixture-token",
+    CENTRAL_SUPPORT_WHATSAPP_PHONE_ID: "123456",
+    CENTRAL_SUPPORT_WHATSAPP_SUPPORT_TO: "5515999999999",
+    CENTRAL_SUPPORT_WHATSAPP_NEW_TEMPLATE: "fixture_template",
+  };
+  const previous = Object.fromEntries(Object.keys(settings).map(key => [key, process.env[key]]));
+  Object.assign(process.env, settings);
+  t.after(() => {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  routes.set("POST rpc/central_suporte_role", "support");
+  routes.set("HEAD support_whatsapp_jobs", new Response(null, { headers: { "content-range": "0-1/2" } }));
+  routes.set("POST rpc/support_claim_whatsapp_jobs", []);
+  assert.deepEqual(await (await integrationCall("status")).json(), { provider: "whatsapp", status: "ready", queued: 2 });
+  assert.deepEqual(await (await integrationCall("whatsapp-process")).json(), { processed: 0 });
+  assert.deepEqual(calls.at(-1).body, { p_limit: 12 });
+  assert.equal(calls[1].params.get("status"), "in.(pending,sending)");
+  process.env.CENTRAL_SUPPORT_WHATSAPP_ENABLED = "0";
+  assert.equal((await integrationCall("whatsapp-process")).status, 409);
+  assert.equal(calls.at(-1).key, "POST rpc/central_suporte_role");
+});
 
 test("a entrada aceita só o formulário do Hub, com código, fila e chamado válidos", async () => {
   assert.equal(entry.GET, undefined);

@@ -26,6 +26,14 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 4. Homologue cada sistema com dados fictícios e confira a separação entre unidades, as permissões de aprovação, a emissão de códigos, os campos de configuração e o histórico. Teste também a recusa do mesmo pedido já executado e de um chamado de outro sistema.
 5. Depois de verificar as operações no ambiente correto, publique as entradas da Central e os redirecionamentos dos sistemas de origem. Mantenha os fluxos de entrar na conta e utilizar um código já emitido nos aplicativos que concedem aquele acesso.
 
+## Conexão do Hub com a Central e a Mentoria
+
+- O endpoint de servidor `POST /api/hub/integrations` recebe as ações `status` de Central e Mentoria e `whatsapp-process` da Central. A configuração usa uma credencial dedicada em `HUB_INTEGRATIONS_SECRET` ou no Vault compartilhado com o Hub. Nesse caso, aplique primeiro a migração do Hub que cria `hub_verify_integration_secret`.
+- A Central revalida o perfil de suporte e o acesso às quatro unidades do vínculo central. O status consulta a fila de avisos ou confirma a conexão do Supabase. Configurações e tokens permanecem no servidor.
+- Para homologar, entre no Hub com uma conta de suporte e confira os estados nas duas integrações. Use uma fila de teste para acionar **Processar avisos pendentes** e confira o resultado no chamado e o funcionamento do agendamento. Verifique a recusa com conta de aprovação e conta solicitante.
+
 ## Verificação local
 
 O build Next.js e a verificação TypeScript foram executados com credenciais fictícias. Em PostgreSQL isolado, a suíte confirmou autorização do suporte, exigência de chamado aprovado em execução, recusa de outra unidade, outro sistema e tipo incompatível, bloqueio de duplicidade, histórico da operação e conclusão com comprovação. As validações locais usam cadastros de teste. O acesso aos conectores implantados deve ser homologado antes de desativar as áreas de origem.
+
+Os testes de sessão em `tests/central-ticket-session.test.mjs` também verificaram o conector com respostas simuladas do Supabase. Foram exercitados a credencial dedicada, o Vault, a checagem de suporte global, o status de Mentoria, a contagem da fila, o processamento e a recusa quando o WhatsApp está desativado.

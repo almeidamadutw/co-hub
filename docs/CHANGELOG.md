@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-04 — Integrações da Central e da Mentoria pelo Hub
+
+- A Central oferece ao Hub a consulta da configuração e da fila de avisos do WhatsApp, além do processamento de avisos com a rotina já usada pelo agendamento. O mesmo conector consulta a conexão do Supabase da Mentoria.
+- O build de produção, o TypeScript, o lint dos arquivos alterados e onze testes de sessão e integração passaram. Os testes usaram respostas simuladas. Homologue o envio no ambiente configurado.
+
 ## 2026-12-04 — Aprovação direta de pedidos de acesso do Hub
 
 - O suporte pode aprovar, negar ou encaminhar um pedido de acesso recebido ou em triagem. Após encaminhar, a decisão cabe à Dra. Luciana quando o chamado estiver atribuído à conta dela. A decisão e a execução continuam em etapas próprias, com registro no histórico.

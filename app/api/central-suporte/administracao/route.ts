@@ -10,6 +10,7 @@ import {
 import { POST as createMentoriaAccount, PATCH as updateMentoriaAccount, DELETE as archiveMentoriaAccount } from "@/utils/adminUsuariosServer";
 import { POST as issueMentoriaCode } from "@/app/api/auth/recuperar-senha/suporte/route";
 import { loginVisivel } from "@/utils/loginCEO";
+import { statusWhatsAppSuporte } from "@/utils/centralSupportWhatsApp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,10 +68,9 @@ function allowedUnit(system: CentralSystem, unit: CentralUnit) {
 function localIntegrations(system: CentralSystem) {
   if (system === "cc-one") return [{
     id: "whatsapp", name: "WhatsApp da Central",
-    status: process.env.CENTRAL_SUPPORT_WHATSAPP_ENABLED !== "1" ? "Desativado" :
-      process.env.CENTRAL_SUPPORT_WHATSAPP_TOKEN && process.env.CENTRAL_SUPPORT_WHATSAPP_PHONE_ID &&
-      process.env.CENTRAL_SUPPORT_WHATSAPP_SUPPORT_TO && process.env.CENTRAL_SUPPORT_WHATSAPP_NEW_TEMPLATE
-        ? "Configurado" : "Configuração incompleta",
+    status: {
+      disabled: "Desativado", ready: "Configurado", incomplete: "Configuração incompleta",
+    }[statusWhatsAppSuporte()],
   }];
   return [{ id: "supabase", name: "Autenticação e banco da Mentoria", status: "Conectado" }];
 }

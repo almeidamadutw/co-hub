@@ -62,6 +62,16 @@ function obterConfiguracao(): Configuracao {
   };
 }
 
+export function statusWhatsAppSuporte() {
+  if (!whatsappAtivo()) return "disabled";
+  try {
+    obterConfiguracao();
+    return "ready";
+  } catch {
+    return "incomplete";
+  }
+}
+
 function atrasoNovaTentativa(tentativa: number, retryAfter?: string | null) {
   const atrasoPadrao = Math.min(1_800, 60 * 2 ** (tentativa - 1));
   if (!retryAfter) return atrasoPadrao;
