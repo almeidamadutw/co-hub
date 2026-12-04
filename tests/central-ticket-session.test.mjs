@@ -31,6 +31,7 @@ const entry = await import("../app/api/central-suporte/hub-session/route.ts");
 const queue = await import("../app/api/central-suporte/route.ts");
 const admin = await import("../app/api/central-suporte/administracao/route.ts");
 const integration = await import("../app/api/hub/integrations/route.ts");
+const { centralHubHandoff } = await import("../utils/centralHubHandoff.ts");
 const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
 const central = "https://central.example.test";
 const db = "https://db.example.invalid";
@@ -44,6 +45,33 @@ const other = "bbbb0000-0000-4000-8000-000000000002";
 const actor = { userId, role: "support" };
 const expiresAt = new Date(Date.now() + 1_800_000).toISOString();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+
+test("a migração da Central exige configuração conhecida e preserva só o contexto do chamado", t => {
+  const previous = process.env.CENTRAL_SUPPORT_HUB_URL;
+  t.after(() => {
+    if (previous === undefined) delete process.env.CENTRAL_SUPPORT_HUB_URL;
+    else process.env.CENTRAL_SUPPORT_HUB_URL = previous;
+  });
+  delete process.env.CENTRAL_SUPPORT_HUB_URL;
+  assert.deepEqual(centralHubHandoff({ aba: "integracoes" }), {});
+  process.env.CENTRAL_SUPPORT_HUB_URL = hub + ".example.test";
+  assert.deepEqual(centralHubHandoff({ aba: "integracoes" }), {});
+  process.env.CENTRAL_SUPPORT_HUB_URL = hub;
+  const input = { aba: "aprovacoes", ticket: ticketId, sistema: "mentoria", unidade: "mentoria",
+    categoria: "senha", usuario: "login@example.test", next: "https://example.test" };
+  const url = new URL(centralHubHandoff(input).redirect);
+  assert.equal(url.origin + url.pathname, hub + "/suporte/");
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    aba: "aprovacoes", ticket: ticketId, sistema: "mentoria", unidade: "mentoria", categoria: "alteracao_senha",
+  });
+  assert.equal(centralHubHandoff({ aba: "integracoes", sistema: "cc-one" }).redirect, hub + "/suporte/?sistema=central&aba=integracoes");
+  assert.equal(centralHubHandoff({ sistema: "mentoria", novo: "1" }).redirect, hub + "/suporte/?sistema=mentoria&novo=1");
+  assert.equal(centralHubHandoff({ ticket: ticketId }).redirect, undefined);
+  assert.equal(centralHubHandoff({ ticket: ticketId }).staffRedirect, hub + "/suporte/?ticket=" + ticketId + "&aba=chamados");
+  assert.deepEqual(centralHubHandoff({ aba: "gerenciar-acessos", sistema: "mentoria", ticket: ticketId }), {
+    hubSupportUrl: hub + "/suporte/",
+  });
+});
 
 Object.assign(process.env, {
   NEXT_PUBLIC_SUPABASE_URL: db,

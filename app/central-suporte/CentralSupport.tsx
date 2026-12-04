@@ -33,6 +33,8 @@ type Initial = {
   hasTicketCookie: boolean;
   initialTab: Tab;
   initialSearch?: string;
+  staffRedirect?: string;
+  hubSupportUrl?: string;
 };
 type View = { role: CentralRole; approverConfigured: boolean; tickets: CentralTicketSummary[]; nextPage: number | null };
 type Filters = { busca: string; sistema: string; unidade: string; categoria: string; etapa: string; prioridade: string; identidade: string };
@@ -295,6 +297,10 @@ export default function CentralSupport(initial: Initial) {
     try {
       const data = await request<View>(adminTab ? "?mode=role" : "?" + params, session);
       if (previous?.() || account.current !== session.key) return;
+      if (initial.staffRedirect && (data.role === "support" || data.role === "approver")) {
+        window.location.replace(initial.staffRedirect);
+        return;
+      }
       setView(data);
       setListError("");
     } catch (error) {
@@ -302,7 +308,7 @@ export default function CentralSupport(initial: Initial) {
     } finally {
       if (!previous?.() && account.current === session.key) setLoading(false);
     }
-  }, [session, filters, tab, page]);
+  }, [session, filters, tab, page, initial.staffRedirect]);
 
   useEffect(() => {
     if (!session) return;
@@ -460,7 +466,9 @@ export default function CentralSupport(initial: Initial) {
   const login = "/login?retorno=" + encodeURIComponent(loginReturn);
   const isStaff = view?.role === "support" || view?.role === "approver";
   const adminSection = tab === "gerenciar-acessos" ? "accounts" : tab === "integracoes" ? "integrations" : null;
-  const navigation: Tab[] = view?.role === "support" && session?.kind === "native"
+  const handoffActive = Boolean(isStaff && initial.hubSupportUrl);
+  const navigation: Tab[] = handoffActive ? (adminSection === "accounts" ? ["gerenciar-acessos"] : []) :
+    view?.role === "support" && session?.kind === "native"
     ? ["chamados", "acessos", "aprovacoes", "gerenciar-acessos", "integracoes"]
     : isStaff ? ["chamados", "acessos", "aprovacoes"] : ["chamados", "acessos"];
   const accessCategories = Object.fromEntries(Object.entries(centralCategories).filter(([key]) => isAccessCategory(key)));
@@ -502,7 +510,8 @@ export default function CentralSupport(initial: Initial) {
     <div className={styles.shell}>
       <section className={styles.hero}>
         <div><h1>Central de Suporte</h1><p>{isStaff ? "Acompanhe chamados, acessos e aprovações em uma única fila." : "Abra pedidos de acesso, mudança ou ajuda com os sistemas."}</p></div>
-        {session && <button type="button" className={styles.primary} onClick={() => { if (adminSection) changeTab("chamados"); setShowForm(true); setNotice(""); }}><Icon name="plus" /> Novo chamado</button>}
+        {handoffActive ? <a className={styles.primary} href={initial.hubSupportUrl}>Abrir Suporte no Hub</a> :
+          session && <button type="button" className={styles.primary} onClick={() => { if (adminSection) changeTab("chamados"); setShowForm(true); setNotice(""); }}><Icon name="plus" /> Novo chamado</button>}
       </section>
       {session === undefined ? <div className={styles.hint} role="status">{sessionError ? <>{sessionError} <button type="button" className={styles.textButton} onClick={() => window.location.reload()}>Tentar novamente</button></> : "Verificando sua sessão…"}</div> : session === null ? (
         <div className={styles.guest}>
@@ -525,7 +534,8 @@ export default function CentralSupport(initial: Initial) {
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {adminSection ? (view?.role === "support" && session.kind === "native"
-            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit} initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} />
+            ? <SupportAdministration key={adminSection} section={adminSection} token={session.token} initialSystem={initial.initialSystem} initialUnit={initial.initialUnit}
+              initialTicket={initial.initialTicket} initialSearch={initial.initialSearch} nativeAccountsOnly={handoffActive} />
             : <Empty icon="shield">
               <h2>{loading ? "Verificando permissões…" : "Área de suporte"}</h2>
               {listError ? <><p role="alert">{listError}</p><button className={styles.textButton} onClick={() => void refreshList()}>Tentar novamente</button></> :

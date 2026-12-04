@@ -535,9 +535,9 @@ function ScopeAdministration({ section, system, unit, token, onBusy, preferredTi
   </>;
 }
 
-export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket, initialSearch }: {
+export function SupportAdministration({ section, token, initialSystem, initialUnit, initialTicket, initialSearch, nativeAccountsOnly }: {
   section: AdministrationSection; token: string; initialSystem?: CentralSystem; initialUnit?: CentralUnit; initialTicket?: string;
-  initialSearch?: string;
+  initialSearch?: string; nativeAccountsOnly?: boolean;
 }) {
   const [system, setSystem] = useState<CentralSystem>(initialSystem ?? "mentoria");
   const [unit, setUnit] = useState<CentralUnit>(() => {
@@ -546,6 +546,7 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
   });
   const [busy, setBusy] = useState(false);
   const fixedUnit = system === "mentoria" || system === "cc-one";
+  const systems = nativeAccountsOnly ? { mentoria: centralSystems.mentoria, "cc-one": centralSystems["cc-one"] } : centralSystems;
   return <section className={styles.root}>
     <header className={`${styles.panel} ${styles.toolbar}`}>
       <div className={styles.intro}>
@@ -558,7 +559,7 @@ export function SupportAdministration({ section, token, initialSystem, initialUn
           setSystem(next);
           setUnit(next === "mentoria" || next === "cc-one" ? "mentoria" : unit === "mentoria" ? "sorocaba" : unit);
         }}>
-        {alphabeticalSupportOptions(centralSystems).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+        {alphabeticalSupportOptions(systems).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
         </select></label>
         <label className={shared.field}><span>Unidade</span><select disabled={busy || fixedUnit} value={unit} onChange={(event) => setUnit(event.target.value as CentralUnit)}>
         {alphabeticalSupportOptions(fixedUnit ? { mentoria: centralUnits.mentoria } : clinicUnits).map(([value, label]) => <option value={value} key={value}>{label}</option>)}

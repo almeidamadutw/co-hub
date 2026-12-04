@@ -5,6 +5,10 @@
 - A Biblioteca aceita autorizações de uso único do suporte do Hub em suas duas rotas, com verificação de método, recurso e sessão. As mesmas rotinas de documentos, pastas, armazenamento e auditoria atendem o Hub.
 - TypeScript aprovado. A leitura autenticada e os envios precisam de homologação após a publicação das rotas.
 
+## 2026-12-04 — Encaminhamento das entradas da Central
+
+- Quando habilitado no servidor, pedidos novos, aprovações, integrações e consultas de equipe chegam à Central do Hub. Links de chamado preservam o protocolo. As entradas de consulta do solicitante e administração nativa permanecem acessíveis durante a transição.
+
 ## 2026-12-04 — Integrações da Central e da Mentoria pelo Hub
 
 - A Central oferece ao Hub a consulta da configuração e da fila de avisos do WhatsApp, além do processamento de avisos com a rotina já usada pelo agendamento. O mesmo conector consulta a conexão do Supabase da Mentoria.
