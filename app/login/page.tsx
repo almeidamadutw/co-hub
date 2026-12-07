@@ -39,7 +39,7 @@ function redirecionarPorRole(
   const requested = new URLSearchParams(window.location.search).get("retorno");
   if (requested) {
     const url = URL.parse(requested, window.location.origin);
-    if (url && url.origin === window.location.origin && /^(?:\/central-suporte|\/suporte)(?:\/|$)/.test(url.pathname)) {
+    if (url && url.origin === window.location.origin && url.pathname === "/login/central") {
       window.location.replace(url.href);
       return;
     }

@@ -31,6 +31,7 @@ const entry = await import("../app/api/central-suporte/hub-session/route.ts");
 const queue = await import("../app/api/central-suporte/route.ts");
 const admin = await import("../app/api/central-suporte/administracao/route.ts");
 const integration = await import("../app/api/hub/integrations/route.ts");
+const nativeEntry = await import("../app/api/central-suporte/mentoria-entry/route.ts");
 const { centralHubHandoff } = await import("../utils/centralHubHandoff.ts");
 const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
 const central = "https://central.example.test";
@@ -45,6 +46,34 @@ const other = "bbbb0000-0000-4000-8000-000000000002";
 const actor = { userId, role: "support" };
 const expiresAt = new Date(Date.now() + 1_800_000).toISOString();
 const hash = (value) => createHash("sha256").update(value).digest("hex");
+
+test("a entrada da Mentoria emite um código ligado à sessão Auth verificada e a um destino conhecido", async () => {
+  const production = "https://cc-one-hub.vercel.app";
+  const expiry = Math.floor(Date.now() / 1000) + 7200;
+  const claims = Buffer.from(JSON.stringify({ sub:userId, session_id:other, exp:expiry })).toString("base64url");
+  const headers = { origin:central, authorization:"Bearer e30." + claims + ".fixture", "content-type":"application/json" };
+  const body = { hub:production, challenge:hash(token), userId:other };
+  const submit = (input, requestHeaders = headers) => nativeEntry.POST(new NextRequest(central + path + "/mentoria-entry", {
+    method:"POST", headers:requestHeaders, body:JSON.stringify(input)
+  }));
+  assert.equal((await submit({ ...body, hub:"https://malicious.example" })).status, 400);
+  assert.equal((await submit(body, {...headers, origin:"https://elsewhere.example"})).status, 403);
+  routes.set("GET /auth/v1/user", { id:userId });
+  routes.set("GET profiles", { role:"financeiro", status:"ativo", acesso_suporte:true, excluido_em:null });
+  routes.set("POST rpc/hub_issue_mentoria_requester_entry", null);
+  const response = await submit(body);
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  const url = new URL(result.url);
+  assert.equal(url.origin, production);
+  assert.equal(url.pathname, "/suporte/");
+  assert.equal(url.search, "");
+  assert.match(url.hash, /^#mentoria=[a-zA-Z0-9_-]{43}$/);
+  assert.deepEqual(calls.at(-1).body, {
+    p_native_session:other, p_subject:userId, p_native_expiry:new Date(expiry * 1000).toISOString(),
+    p_code_hash:hash(url.hash.slice("#mentoria=".length)), p_state_hash:hash(token),
+  });
+});
 
 test("endereços antigos levam todos os perfis à Central do Hub e preservam só o contexto permitido", async () => {
   const production = "https://cc-one-hub.vercel.app";
@@ -326,7 +355,7 @@ test("a troca envia apenas hashes e o redirecionamento 303 leva somente a fila e
 });
 
 test("a entrada recusa códigos já usados e vínculos sem sujeito ou papel de equipe", async () => {
-  for (const invalid of [{ userId: "inválido", role: "support" }, { userId, role: "requester" },
+  for (const invalid of [{ userId: "inválido", role: "support" }, { userId, role: "unrecognized" },
     Response.json({ code: "PT401", message: "Entrada expirada" }, { status: 401 })]) {
     routes.set(exchangeKey, invalid);
     const res = await enter();

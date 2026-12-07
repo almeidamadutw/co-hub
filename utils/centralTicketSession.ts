@@ -10,8 +10,8 @@ export function hashTicketCredential(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export function isTicketActor(value: unknown): value is { userId: string; role: "support" | "approver" } {
+export function isTicketActor(value: unknown): value is { userId: string; role: "support" | "approver" | "requester" } {
   if (!value || typeof value !== "object") return false;
   return "userId" in value && isTicketId(value.userId) &&
-    "role" in value && (value.role === "support" || value.role === "approver");
+    "role" in value && (value.role === "support" || value.role === "approver" || value.role === "requester");
 }

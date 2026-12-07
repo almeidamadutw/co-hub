@@ -59,5 +59,6 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 - Implementado o conector para consultar o Supabase da Mentoria e a fila do WhatsApp da Central e processar avisos pendentes pelo Hub. Pendente a homologação do conector publicado com credenciais e fila de teste.
 - Implementadas criação, edição, emissão de código e anonimização de contas nativas da Mentoria no Hub por chamado aprovado. Valide com um perfil de teste cada operação e as recusas de tipo, conta e estado antes de trocar a entrada legada.
 - Implementado o encaminhamento das telas antigas da Mentoria ao Hub. Homologue a Central do Hub em produção com solicitante, suporte e aprovador antes de publicar os redirecionamentos da Mentoria.
+- Implementada a entrada com a conta da Mentoria no Hub. A homologação publicada requer a migração da sessão nativa e a conferência dos acessos de solicitante, aprovadora e suporte auxiliar.
 - Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
 - Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.

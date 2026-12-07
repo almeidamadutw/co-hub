@@ -47,3 +47,7 @@ As famílias de rotas `/central-suporte` e `/suporte` redirecionam para a Centra
 Os atalhos de suporte nos painéis e na recuperação de senha levam diretamente ao Hub. O login de uma conta de suporte abre a Central. Os botões já aprovados nos modelos de WhatsApp passam pelo redirecionamento de compatibilidade. Os endpoints da Mentoria que atendem o Hub usam as autorizações existentes da Central. Os pedidos de acesso do LYVRA e STERYA identificam a conta pelo login nativo e encaminham o código de unidade ao banco.
 
 Publique os redirecionamentos da Mentoria junto com a liberação do suporte no domínio oficial do Hub. Confira o histórico com a identidade do solicitante, o retorno ao chamado após o login e a autorização separada de suporte e aprovação.
+
+Para usar uma conta existente, selecione **Entrar com a conta da Mentoria** na Central. A página de entrada autentica a sessão no Supabase e retorna ao chamado no Hub por código único vinculado ao navegador. A permissão permanece associada à conta e à sessão autenticada da Mentoria. O solicitante acompanha suas solicitações, a aprovadora recebe seus chamados encaminhados e o perfil com acesso auxiliar ao suporte utiliza as operações da Mentoria.
+
+A implantação depende da migração `hub_mentoria_native_session` e da versão correspondente do Hub. Em homologação, confira expiração, revogação da sessão, recusa de código reutilizado e acesso às ferramentas de acordo com o perfil nativo.

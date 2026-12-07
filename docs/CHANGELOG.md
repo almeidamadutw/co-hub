@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-06 — Entrada na Central com a conta da Mentoria
+
+- A Mentoria verifica a sessão do Supabase e emite um código de uso único vinculado à entrada iniciada no Hub. Solicitantes e aprovadores preservam o acesso do próprio perfil na Central.
+- O teste de servidor cobre destino conhecido, origem, identidade da sessão e retorno do código no fragmento.
+
 ## 2026-12-04 — Suporte da Mentoria na Central do Hub
 
 - As antigas rotas de suporte encaminham chamados, acessos, códigos, integrações, biblioteca, financeiro e histórico para as visões do Hub.

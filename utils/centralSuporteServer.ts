@@ -16,7 +16,7 @@ export async function obterAcessoCentral(req: NextRequest): Promise<AcessoCentra
   return acessoDoPerfil(sessao.userId);
 }
 
-async function acessoDoPerfil(userId: string, expectedRole?: "support" | "approver"): Promise<AcessoCentral> {
+async function acessoDoPerfil(userId: string, expectedRole?: PapelCentral): Promise<AcessoCentral> {
   const admin = criarClienteAdmin();
   const { data, error } = await admin.rpc("central_suporte_access", {
     p_actor_id: userId,
