@@ -219,7 +219,15 @@ export async function POST(req: NextRequest) {
     const name = stringField(body.nome);
     const suppliedLogin = stringField(body.login_alvo);
     const mentoriaAccess = system === "mentoria" && isAccessCategory(category);
-    const accountLogin = mentoriaAccess && suppliedLogin ? emailDoLogin(suppliedLogin) : "";
+    const usesAppLogin = (system === "lyrva" || system === "sterya") && isAccessCategory(category);
+    const appLogin = suppliedLogin.toLowerCase();
+    let accountLogin = mentoriaAccess && suppliedLogin ? emailDoLogin(suppliedLogin) : "";
+    if (usesAppLogin && system === "lyrva" && /^[a-z0-9][a-z0-9._-]{2,39}@lyvrafinanceiro$/.test(appLogin)) {
+      accountLogin = appLogin;
+    }
+    if (usesAppLogin && system === "sterya" && /^[a-z0-9][a-z0-9._-]{2,39}@(cpe\.ceoclub|ceoclubcpe)$/.test(appLogin)) {
+      accountLogin = appLogin.replace(/@ceoclubcpe$/, "@cpe.ceoclub");
+    }
     const email = stringField(body.email).toLowerCase();
     if (!system || !unit || !category || subject.length < 3 || subject.length > 160 || description.length < 5 || description.length > 5000 || !isTicketId(idempotency)) {
       return failure("Preencha o sistema, a unidade, o tipo de pedido, o assunto e a descrição.", 400);
@@ -230,6 +238,10 @@ export async function POST(req: NextRequest) {
     if ((mentoriaAccess && suppliedLogin && !accountLogin) ||
         (isMentoriaCodeCategory(system, category) && !access && !accountLogin)) {
       return failure("Informe o login da Mentoria no formato nome@ceoclubmentoria.", 400);
+    }
+    if (usesAppLogin && suppliedLogin && !accountLogin) {
+      const example = system === "lyrva" ? "nome@lyvrafinanceiro" : "nome@cpe.ceoclub";
+      return failure("Informe o login da conta no formato " + example + ".", 400);
     }
     if (!access && stringField(body.confirmacao)) return failure("Não foi possível enviar o chamado.", 400);
     const bucket = access ? null : limitedGuestBucket(req);

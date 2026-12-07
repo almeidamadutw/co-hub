@@ -53,6 +53,8 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 
 ## Gestão de acessos e integrações
 
+- Implementado o encaminhamento de login nativo em pedidos autenticados do LYVRA e do STERYA. As ações administrativas dependem da migração correspondente da Central e da publicação coordenada do Hub.
+
 - O formulário da Central já vincula o usuário do Hub ao pedido de acesso. Pendente de homologação publicada a passagem do novo chamado pela aprovação e pela execução no Hub.
 
 - Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.

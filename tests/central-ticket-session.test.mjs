@@ -94,6 +94,26 @@ function mutation(action, overrides = {}, endpoint = path) {
   return new NextRequest(central + endpoint, { method: "POST", headers, body: JSON.stringify({ action, ticketId, text: "Decisão de teste" }) });
 }
 
+test("pedidos autenticados passam o login nativo do LYVRA e do STERYA para a Central", async () => {
+  identity();
+  routes.set("POST rpc/central_suporte_create", ticketId);
+  const body = {action:"create", unidade:"outra", categoria:"acesso",
+    assunto:"Ativar um acesso", mensagem:"Acesso da equipe", idempotency:ticketId};
+  const submit = (sistema, login_alvo) => queue.POST(new NextRequest(central + path, {
+    method:"POST",
+    headers:{cookie, origin:central, "x-central-subject":userId, "content-type":"application/json"},
+    body:JSON.stringify({...body, sistema, login_alvo}),
+  }));
+  assert.equal((await submit("lyrva","incorreto@ceoclubhub")).status,400);
+  assert.equal((await submit("lyrva","Pessoa@lyvrafinanceiro")).status,200);
+  assert.equal(calls.at(-1).body.p_login_alvo,"pessoa@lyvrafinanceiro");
+  assert.equal(calls.at(-1).body.p_actor_id,userId);
+  assert.equal((await submit("sterya","Pessoa@ceoclubcpe")).status,200);
+  assert.equal(calls.at(-1).body.p_login_alvo,"pessoa@cpe.ceoclub");
+  assert.equal((await submit("sterya",undefined)).status,200);
+  assert.equal(calls.at(-1).body.p_login_alvo,null);
+});
+
 const integrationSecret = "central-integration-auth-fixture-0001";
 const integrationsSubject = { id: other, subject: userId, units: ["salto", "sorocaba", "mentoria", "outra"] };
 function integrationCall(action, { system = "central", actor = integrationsSubject, input = {}, secret = integrationSecret } = {}) {

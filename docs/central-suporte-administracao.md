@@ -36,6 +36,8 @@ A Central reúne três áreas de trabalho. **Chamados** tem a fila operacional. 
 
 ## Verificação local
 
+Pedidos de acesso do LYVRA e do STERYA podem identificar o usuário nativo. O servidor normaliza o login por sistema e o envia ao banco do chamado. Formulários anteriores podem abrir pedidos sem login e a emissão exige a identificação correspondente no chamado aprovado.
+
 O build Next.js e a verificação TypeScript foram executados com credenciais fictícias. Em PostgreSQL isolado, a suíte confirmou autorização do suporte, exigência de chamado aprovado em execução, recusa de outra unidade, outro sistema e tipo incompatível, bloqueio de duplicidade, histórico da operação e conclusão com comprovação. As validações locais usam cadastros de teste. O acesso aos conectores implantados deve ser homologado antes de desativar as áreas de origem.
 
 Os testes de sessão em `tests/central-ticket-session.test.mjs` também verificaram o conector com respostas simuladas do Supabase. Foram exercitados a credencial dedicada, o Vault, a checagem de suporte global, o status de Mentoria, a contagem da fila, o processamento e a recusa quando o WhatsApp está desativado.

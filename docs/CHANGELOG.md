@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-06 — Login nativo nos pedidos de acesso
+
+- A API de chamados encaminha os logins nativos do LYVRA e do STERYA ao banco. Teste de sessão cobre pedidos autenticados e a aceitação de formulários anteriores sem login.
+
 ## 2026-12-04 — Administração da Biblioteca pelo Hub
 
 - A Biblioteca aceita autorizações de uso único do suporte do Hub em suas duas rotas, com verificação de método, recurso e sessão. As mesmas rotinas de documentos, pastas, armazenamento e auditoria atendem o Hub.
