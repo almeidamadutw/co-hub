@@ -14,10 +14,11 @@
 | `conta` | dados do perfil |
 
 ## Mentorado (rotas `app/mentorado/`)
-Dashboard, Agenda, Módulos, Praticar, Progresso, Biblioteca, Financeiro, Suporte e Conta. O conteúdo apresentado deve respeitar liberação e vínculo do usuário.
+Dashboard, Agenda, Módulos, Praticar, Progresso, Biblioteca, Financeiro e Conta. O atalho de suporte abre o CEO Club Hub. O conteúdo apresentado deve respeitar liberação e vínculo do usuário.
 
-## Suporte (rotas `app/suporte/`)
-Visão geral, Usuários, Mentores, Mentorados, Central de Suporte, Logs, Biblioteca, Financeiro, Reset de senha, Conta e consultas de mentor.
+## Suporte no CEO Club Hub
+
+Chamados, acessos, códigos, integrações e as operações de financeiro, histórico e biblioteca da equipe de suporte são acessíveis na Central do Hub. As páginas antigas encaminham para a visão correspondente. O perfil de suporte também pode abrir a conta pessoal da Mentoria em **Minha conta**.
 
 ## Particularidades implementadas
 - Vídeos e materiais associados às aulas; atividades práticas podem ter respostas.
@@ -38,8 +39,8 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 - Menu lateral compartilhado em `components/CeoSidebarFrame.tsx` para mentor, mentorado, financeiro e suporte, com a mesma linguagem azul-marinho/prata do login, ícones leves e indicação da rota ativa.
 - A coroa vetorial sem fundo substitui a antiga imagem JPEG na navegação. **É um símbolo provisório**, que poderá ser substituído pela logo oficial prateada transparente quando o arquivo for fornecido.
 - No desktop, a barra lateral é fixa com navegação rolável; no celular, o botão **Menu** abre um painel com fechamento explícito e camada escurecida.
-- O rodapé identifica a conta e oferece **Sair da plataforma**. Os links originais de cada perfil, inclusive o acesso adicional de suporte para a mentora, foram preservados.
-- Os layouts de `/mentor`, `/mentorado` e `/suporte` ativam as novas superfícies, fundos e cabeçalhos usando a classe `ceo-workspace`. `/login` continua independente. Não há alteração de autorização, APIs ou tabelas.
+- O rodapé identifica a conta e oferece **Sair da plataforma**. O acesso de suporte da mentora abre o Hub.
+- Os layouts de `/mentor` e `/mentorado` ativam as novas superfícies, fundos e cabeçalhos usando a classe `ceo-workspace`. `/login` continua independente. Não há alteração de autorização, APIs ou tabelas.
 
 
 ## Layout da área interna, revisão 2026-11-18
@@ -52,14 +53,14 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 ## Sistema visual compartilhado, 2026-11-18
 - As páginas de mentor, mentorado e suporte, incluindo biblioteca, relatórios, agenda, módulos, simulados, financeiro, contas, tickets, logs e gestão de usuários, recebem os marcadores de layout `ceo-screen`, `ceo-screen-topbar`, `ceo-screen-hero`, `ceo-screen-panel` e `ceo-screen-metrics`, com tokens visuais em `app/globals.css`.
 - Os componentes mantém os handlers, a busca, os filtros, os dados reais e a navegação já existentes. As mudanças são de apresentação (navegação, cor, hierarquia, sombra, tipografia, responsividade, estados de foco).
-- **Suporte → Usuários:** o código de ativação de novas contas ativas aparece em diálogo de uso único. Em contas existentes, o suporte pode clicar **Gerar código de ativação** (sem primeiro acesso concluído) ou **Gerar código** (contas já utilizadas), na lista e nas ações da ficha. O mesmo endpoint administrativo já autorizado em `/api/auth/recuperar-senha/suporte` emite código temporário, sem expor segredos em logs ou armazená-los na interface.
+- **Central do Hub → Gerenciar acessos:** o código de uma nova conta ativa ou de uma conta já cadastrada é emitido no pedido vinculado, com validação do chamado e da identidade. O mesmo endpoint administrativo já autorizado em `/api/auth/recuperar-senha/suporte` emite código temporário, sem expor segredos em logs ou armazená-los na interface.
 - Contas sem status Ativo ou sem login não podem solicitar código; primeiro salve o status correto. A emissão exige autenticação de suporte no backend.
 
 ## Central de Suporte do CEO Club Hub
 
 | Perfil | O que pode fazer |
 | --- | --- |
-| Solicitante | Abrir um chamado e acompanhar os próprios tickets e conversas ao entrar com a conta da Mentoria. O formulário externo gera um protocolo para quem ainda não tem acesso. |
+| Solicitante | Abrir um chamado e acompanhar os próprios tickets e conversas na Central do Hub com a identidade vinculada. O formulário externo gera um protocolo para quem ainda não tem acesso. |
 | Suporte | Consultar a fila e a aba Acessos, fazer triagem, aprovar ou negar chamados recebidos ou em triagem, encaminhar à Dra. Luciana quando necessário, executar a mudança aprovada e registrar comprovante. |
 | Dra. Luciana | Abrir os chamados que chegaram para sua decisão, aprovar ou negar e registrar o motivo da negativa. |
 

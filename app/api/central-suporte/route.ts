@@ -239,7 +239,7 @@ export async function POST(req: NextRequest) {
         (isMentoriaCodeCategory(system, category) && !access && !accountLogin)) {
       return failure("Informe o login da Mentoria no formato nome@ceoclubmentoria.", 400);
     }
-    if (usesAppLogin && suppliedLogin && !accountLogin) {
+    if (usesAppLogin && !accountLogin) {
       const example = system === "lyrva" ? "nome@lyvrafinanceiro" : "nome@cpe.ceoclub";
       return failure("Informe o login da conta no formato " + example + ".", 400);
     }

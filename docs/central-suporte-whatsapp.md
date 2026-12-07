@@ -8,7 +8,7 @@ Cada novo ticket gera um aviso para o número do suporte. A aplicação tenta o 
 | --- | --- | --- |
 | `central_suporte_novo_ticket` | Um novo chamado foi registrado na Central de Suporte do CEO Club Hub. Abra a Central para conferir o chamado. | Abrir chamado |
 
-No WhatsApp Manager, configure o modelo em português do Brasil (`pt_BR`), como utilidade, com corpo fixo e um botão de URL dinâmica na primeira posição. A URL deve ser `https://www.ceoclubmentoria.app.br/central-suporte?ticket={{1}}`. Use um UUID fictício como exemplo. A única variável é o identificador do chamado usado pelo botão. O destinatário entra com seu próprio login e a Central verifica a permissão pelo perfil autenticado.
+No WhatsApp Manager, configure o modelo em português do Brasil (`pt_BR`), como utilidade, com corpo fixo e um botão de URL dinâmica na primeira posição. Para novos modelos use `https://cc-one-hub.vercel.app/suporte/?ticket={{1}}`. O modelo já aprovado pode usar `https://www.ceoclubmentoria.app.br/central-suporte?ticket={{1}}`, cujo endereço leva ao chamado no Hub. Use um UUID fictício como exemplo. A única variável é o identificador do chamado usado pelo botão. O destinatário entra com seu próprio login e a Central verifica a permissão pelo perfil autenticado.
 
 Confirme a aprovação do modelo e o consentimento de quem recebe os avisos do suporte. O remetente usa um número cadastrado na WhatsApp Business Platform. [Modelos de utilidade da Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/utility-templates/utility-templates)
 

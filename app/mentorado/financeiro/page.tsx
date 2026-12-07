@@ -1,5 +1,7 @@
 "use client";
 
+import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
+
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/utils/supabase";
@@ -476,7 +478,7 @@ equipe.
 
                 <button
                   type="button"
-                  onClick={() => router.push("/central-suporte")}
+                  onClick={() => window.location.assign(mentoriaSupportUrl)}
                   className="w-full rounded-2xl bg-[#08163F] px-4 py-3 text-sm font-black text-white transition hover:brightness-110"
                 >
                   Falar sobre pagamento ou comprovante →

@@ -11,9 +11,9 @@ Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Nov
 
 1. Em **Acessar plataforma**, informe seu login no formato `nome@ceoclubmentoria` e sua senha. Ajuste **Manter conectado** e selecione **Entrar**. O sistema abre a área do seu perfil.
 2. Para recuperar o acesso, abra **Ativar ou recuperar acesso**, informe o login e selecione **Solicitar código ao suporte**. Pedidos repetidos utilizam o chamado aberto.
-3. O suporte confirma a identidade da pessoa por um canal já conhecido. Em **Reset de senha**, seleciona a conta ativa e usa **Gerar código**. Entregue o código diretamente à pessoa.
+3. O suporte confirma a identidade da pessoa por um canal já conhecido. No Hub, abre o chamado aprovado e em execução em **Gerenciar acessos**, confere a conta ativa e emite o código. Entregue o código diretamente à pessoa.
 4. Com o código em mãos, selecione **Já tenho um código**, informe o login, digite o código e confirme sua nova senha. Volte ao login para entrar.
-5. No cadastro de uma conta ativa em **Suporte → Usuários**, o sistema exibe o código de ativação ao suporte. Para uma conta cadastrada como pendente, ative-a quando apropriado e gere o código na central.
+5. No cadastro de uma conta ativa em **Central do Hub → Gerenciar acessos**, o sistema exibe o código de ativação ao suporte. Para uma conta cadastrada como pendente, ative-a quando apropriado e gere o código na central.
 
 ## Mentor: preparar conteúdo
 1. Entrar em `/mentor/modulos`.
@@ -37,11 +37,11 @@ Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Nov
 
 ## Suporte e aprovações
 
-1. Abra **Suporte** no CEO Club Hub ou no sistema de origem. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, selecione o sistema, a unidade e o tipo de pedido nas listas de A a Z. Preencha o chamado e guarde o protocolo. Com a conta da Mentoria, a aba de chamados permite acompanhar as próprias solicitações.
+1. Abra **Central de Suporte** no CEO Club Hub. Os atalhos da Mentoria levam à Central. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, selecione o sistema, a unidade e o tipo de pedido nas listas de A a Z. Preencha o chamado e guarde o protocolo. Na aba **Chamados**, acesse suas solicitações com a identidade vinculada ao Hub.
 2. Entre com a conta de suporte, abra o chamado na fila e verifique a origem, o contexto e a identidade. Para localizar pedidos de senha, código ou ativação, abra **Acessos** e filtre por sistema e unidade. Em **Gerenciar acessos** e **Integrações**, os seletores de sistema e unidade também estão de A a Z.
 3. Selecione **Aprovar** ou **Negar** quando a decisão couber ao suporte. Para decisão da Dra. Luciana, selecione **Encaminhar à Dra. Luciana**. O chamado entra na fila dela. Use **Copiar link de aprovação** se precisar compartilhar o acesso ao chamado.
 4. A Dra. Luciana abre o ticket com o próprio login e registra a decisão. Para negar, ela inclui o motivo. O suporte recebe a decisão na Central. O WhatsApp avisa o suporte quando um novo chamado chega.
-5. Com o chamado aprovado, selecione **Iniciar execução** e faça a mudança no sistema correspondente. Para emitir um código da Mentoria em um ticket de acesso, confira a identidade do solicitante e selecione **Abrir emissão de código** no ticket em execução. Depois selecione **Registrar execução** e escreva o que foi feito ou anexe um print PNG, JPG ou WebP de até 3 MB. Oculte senhas, códigos e dados de pacientes antes de salvar.
+5. Com o chamado aprovado, selecione **Iniciar execução** e faça a alteração na ferramenta do sistema na Central. Para emitir um código da Mentoria, valide a identidade e abra **Gerenciar acesso deste chamado**. Depois selecione **Registrar execução** e escreva o que foi feito ou anexe um print PNG, JPG ou WebP de até 3 MB. Oculte senhas, códigos e dados de pacientes antes de salvar.
 6. Selecione **Salvar e concluir**. O histórico guarda a decisão e a execução. Use **Abrir print** para consultar a imagem com uma conta autorizada.
 
 Ative os avisos do navegador na Central se quiser receber uma notificação do sistema enquanto a aba estiver aberta. A fila e o indicador de avisos ficam disponíveis no próprio painel.
@@ -63,8 +63,8 @@ Ative os avisos do navegador na Central se quiser receber uma notificação do s
 
 
 ## Suporte: gerar código de ativação no cadastro e na lista
-1. Abra **Suporte → Usuários** e cadastre uma conta com status **Ativo**. Se o backend emitir o código, ele será exibido imediatamente na janela de uso único. Copie e entregue somente após confirmar a identidade por um canal conhecido.
-2. Para uma conta já cadastrada, busque a pessoa e clique em **Gerar código de ativação** (primeiro acesso) ou **Gerar código** (conta já utilizada). A mesma ação está na **Ficha do usuário → Ações rápidas**.
+1. No Hub, abra um chamado aprovado de acesso da Mentoria e selecione **Gerenciar acesso deste chamado** para cadastrar uma conta com status **Ativo**. Se o backend emitir o código, ele será exibido imediatamente na janela de uso único. Copie e entregue somente após confirmar a identidade por um canal conhecido.
+2. Para uma conta existente, confirme a conta vinculada ao chamado aprovado e selecione **Emitir código**.
 3. Confirme a emissão e copie o código exibido. O código é temporário e não fica gravado no histórico de tela. Um código novo pode invalidar o anterior.
 4. Oriente a pessoa a abrir **Ativar ou recuperar acesso → Já tenho um código**, informar o login `nome@ceoclubmentoria` e definir uma senha.
-5. Se a conta estiver **Pendente**, **Inativa** ou sem login, salve o status **Ativo** antes de emitir o código. A área de **Reset de senha** permanece acessível para operações de suporte.
+5. Se a conta estiver **Pendente**, **Inativa** ou sem login, salve o status **Ativo** antes de emitir o código. A emissão usa o chamado em execução no Hub.

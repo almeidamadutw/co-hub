@@ -1,13 +1,25 @@
 # Histórico da documentação | CEO Club plataforma
 
-## 2026-12-06 — Login nativo nos pedidos de acesso
+## 2026-12-06 — Entrada na Central com a conta da Mentoria
 
-- A API de chamados encaminha os logins nativos do LYVRA e do STERYA ao banco. Teste de sessão cobre pedidos autenticados e a aceitação de formulários anteriores sem login.
+- A Mentoria verifica a sessão do Supabase e emite um código de uso único vinculado à entrada iniciada no Hub. Solicitantes e aprovadores preservam o acesso do próprio perfil na Central.
+- O teste de servidor cobre destino conhecido, origem, identidade da sessão e retorno do código no fragmento.
+
+## 2026-12-04 — Suporte da Mentoria na Central do Hub
+
+- As antigas rotas de suporte encaminham chamados, acessos, códigos, integrações, biblioteca, financeiro e histórico para as visões do Hub.
+- Os atalhos e o login de suporte abrem o Hub. A edição de conta pessoal continua na Mentoria. A aplicação disponibiliza as APIs que atendem o Hub.
+- A suíte de sessão passou com 14 testes. A cobertura inclui URLs antigas, encaminhamento para a conta pessoal e remoção de parâmetros além do contexto permitido.
+
 
 ## 2026-12-04 — Administração da Biblioteca pelo Hub
 
 - A Biblioteca aceita autorizações de uso único do suporte do Hub em suas duas rotas, com verificação de método, recurso e sessão. As mesmas rotinas de documentos, pastas, armazenamento e auditoria atendem o Hub.
 - TypeScript aprovado. A leitura autenticada e os envios precisam de homologação após a publicação das rotas.
+
+## 2026-12-04 — Encaminhamento das entradas da Central
+
+- Quando habilitado no servidor, pedidos novos, aprovações, integrações e consultas de equipe chegam à Central do Hub. Links de chamado preservam o protocolo. As entradas de consulta do solicitante e administração nativa permanecem acessíveis durante a transição.
 
 ## 2026-12-04 — Integrações da Central e da Mentoria pelo Hub
 

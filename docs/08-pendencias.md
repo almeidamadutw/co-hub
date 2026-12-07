@@ -53,12 +53,12 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 
 ## Gestão de acessos e integrações
 
-- Implementado o encaminhamento de login nativo em pedidos autenticados do LYVRA e do STERYA. As ações administrativas dependem da migração correspondente da Central e da publicação coordenada do Hub.
-
 - O formulário da Central já vincula o usuário do Hub ao pedido de acesso. Pendente de homologação publicada a passagem do novo chamado pela aprovação e pela execução no Hub.
 
 - Implementada a gestão de contas da Mentoria e o contrato de integração com os sistemas de origem.
 - Implementado o conector para consultar o Supabase da Mentoria e a fila do WhatsApp da Central e processar avisos pendentes pelo Hub. Pendente a homologação do conector publicado com credenciais e fila de teste.
 - Implementadas criação, edição, emissão de código e anonimização de contas nativas da Mentoria no Hub por chamado aprovado. Valide com um perfil de teste cada operação e as recusas de tipo, conta e estado antes de trocar a entrada legada.
+- Implementado o encaminhamento das telas antigas da Mentoria ao Hub. Homologue a Central do Hub em produção com solicitante, suporte e aprovador antes de publicar os redirecionamentos da Mentoria.
+- Implementada a entrada com a conta da Mentoria no Hub. A homologação publicada requer a migração da sessão nativa e a conferência dos acessos de solicitante, aprovadora e suporte auxiliar.
 - Homologação pendente por sistema e unidade. A prévia da Vercel exige conexão com um banco isolado antes do teste visual com perfil de suporte.
 - Publique os redirecionamentos dos sistemas somente após verificar as ferramentas correspondentes na Central.

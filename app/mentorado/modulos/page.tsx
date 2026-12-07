@@ -1,5 +1,7 @@
 "use client";
 
+import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/utils/supabase";
@@ -438,7 +440,7 @@ export default function MentoradoModulosPage() {
 
             <div className="flex items-center gap-2">
               <button
-                onClick={() => router.push("/central-suporte")}
+                onClick={() => window.location.assign(mentoriaSupportUrl)}
                 className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-sm sm:text-sm"
               >
                 Suporte

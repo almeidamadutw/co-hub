@@ -41,11 +41,7 @@ export default function AuthGuard({ children, permitido }: AuthGuardProps) {
         return;
       }
 
-      const podeAcessar =
-        permitido.includes(usuario.role) ||
-        Boolean(usuario.acesso_suporte && pathname.startsWith("/suporte"));
-
-      if (!podeAcessar) {
+      if (!permitido.includes(usuario.role)) {
         router.replace(rotaInicialPorRole(usuario.role));
         return;
       }

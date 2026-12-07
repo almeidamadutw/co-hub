@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { mentoriaSupportCodeUrl } from "@/utils/centralHubUrl";
 import styles from "../login/entrada.module.css";
 
 export default function AcessoPorCodigo() {
@@ -53,7 +54,7 @@ export default function AcessoPorCodigo() {
           <label htmlFor="confirmacao">Confirme a senha</label>
           <input id="confirmacao" name="confirmacao" type="password" required autoComplete="new-password" />
           <button className={styles.action} disabled={enviando}>{enviando ? "Aguarde…" : "Salvar senha"}</button>
-          <Link href="/central-suporte?sistema=mentoria&categoria=codigo&novo=1" className="py-2 underline">
+          <Link href={mentoriaSupportCodeUrl} className="py-2 underline">
             Solicitar código ao suporte
           </Link>
         </form>}
