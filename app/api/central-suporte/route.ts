@@ -15,13 +15,14 @@ const proofBucket = "central-suporte-comprovantes";
 const storeLimit = 3 * 1024 * 1024;
 const listLimit = 200;
 const actions = new Set<CentralAction>(["triage", "forward", "approve", "deny", "start", "complete", "reply", "cancel"]);
+const companyFields = "hub_company_id,hub_branch_id,hub_company_name,hub_branch_name";
 const ticketFields = [
   "id", "usuario_id", "nome_usuario", "email_usuario", "categoria", "prioridade",
   "assunto", "mensagem", "created_at", "updated_at", "responsavel_nome",
   "sistema", "hub_login_alvo", "unidade", "etapa", "identidade_verificada", "legado", "encaminhado_em",
-  "aprovador_nome", "decidido_em", "motivo_decisao", "comprovante_texto", "comprovante_path",
+  "aprovador_nome", "decidido_em", "motivo_decisao", "comprovante_texto", "comprovante_path", companyFields,
 ].join(", ");
-const queueFields = "id,assunto,sistema,unidade,etapa,updated_at";
+const queueFields = "id,assunto,sistema,unidade,etapa,updated_at," + companyFields;
 const eventFields = "id,ticket_id,action,actor_id,actor_name,from_stage,to_stage,note,created_at";
 const messageFields = "id,ticket_id,autor_id,autor_nome,autor_role,mensagem,tipo,created_at";
 type Authorized = Extract<Awaited<ReturnType<typeof obterAcessoChamados>>, { ok: true }>;
@@ -218,6 +219,14 @@ export async function POST(req: NextRequest) {
     const system = parseSystem(body.sistema);
     const unit = parseUnit(body.unidade);
     const category = parseCategory(body.categoria);
+    const companyId = isTicketId(body.companyId) ? body.companyId : null;
+    const branchId = isTicketId(body.branchId) ? body.branchId : null;
+    if ((body.companyId != null && !companyId) || (body.branchId != null && (!companyId || !branchId))) {
+      return failure("Selecione uma empresa e uma unidade válidas.", 400);
+    }
+    if (companyId && isAccessCategory(category) && system !== "cc-one") {
+      return failure("Selecione o CEO Club Hub para pedidos de acesso.", 400);
+    }
     const subject = stringField(body.assunto);
     const description = stringField(body.mensagem);
     const name = stringField(body.nome);
@@ -233,7 +242,7 @@ export async function POST(req: NextRequest) {
       accountLogin = appLogin.replace(/@ceoclubcpe$/, "@cpe.ceoclub");
     }
     const email = stringField(body.email).toLowerCase();
-    if (!system || !unit || !category || subject.length < 3 || subject.length > 160 || description.length < 5 || description.length > 5000 || !isTicketId(idempotency)) {
+    if (!system || (!companyId && !unit) || !category || subject.length < 3 || subject.length > 160 || description.length < 5 || description.length > 5000 || !isTicketId(idempotency)) {
       return failure("Preencha o sistema, a unidade, o tipo de pedido, o assunto e a descrição.", 400);
     }
     if (!access && (name.length < 2 || name.length > 120 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
@@ -255,11 +264,10 @@ export async function POST(req: NextRequest) {
     if (hubAccess && !/^[a-z0-9][a-z0-9._-]{0,47}@ceoclubhub$/.test(hubLogin)) {
       return failure("Informe o usuário no formato nome@ceoclubhub.", 400);
     }
-    if (hubAccess && unit === "outra") return failure("Selecione a unidade do acesso ou todas as unidades do Hub.", 400);
-    const { data, error } = await admin.rpc(hubAccess ? "hub_create_access_ticket" : "central_suporte_create", {
+    if (hubAccess && !companyId && unit === "outra") return failure("Selecione a unidade do acesso ou todas as unidades do Hub.", 400);
+    const ticket = {
       p_actor_id: access?.userId ?? null,
       p_sistema: system,
-      p_unidade: unit,
       p_categoria: category,
       p_assunto: subject,
       p_mensagem: description,
@@ -268,7 +276,10 @@ export async function POST(req: NextRequest) {
       p_rate_bucket: bucket,
       p_idempotencia: idempotency,
       p_login_alvo: hubAccess ? hubLogin : accountLogin || null,
-    });
+    };
+    const { data, error } = companyId
+      ? await admin.rpc("hub_create_company_ticket", { ...ticket, p_company_id: companyId, p_branch_id: branchId })
+      : await admin.rpc(hubAccess ? "hub_create_access_ticket" : "central_suporte_create", { ...ticket, p_unidade: unit });
     if (error) return readableMutationError(error, action);
     agendarEnvioWhatsAppSuporte();
     return success({ id: data });

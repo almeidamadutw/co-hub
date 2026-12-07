@@ -47,6 +47,7 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 | Entrada na fila pelo CEO Club Hub | Implementada para suporte e aprovação, com vínculo ao perfil nativo | Homologar a decisão direta e a decisão encaminhada com duas contas de teste no domínio publicado. |
 | Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
 | Cancelamento por abertura errada | API implementada com histórico e filtro de cancelados | Conferir a integração com a versão publicada da Central do Hub após a migração do banco. |
+| Chamados por empresa e unidade | API autenticada envia a abrangência ao banco, e fila e detalhe exibem os campos para chamados autorizados | Homologar no Hub publicado com um pedido por unidade e outro por empresa. |
 | Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
 | WhatsApp | Processador e fila implementados | Confirmar remetente, número do suporte, modelo aprovado de novo chamado e agendamento. Homologar com um número de teste. |
 | Links dos sistemas de origem | Dependem da publicação coordenada dos projetos | Validar o destino da Central em cada sistema e preservar os históricos durante a transição. |

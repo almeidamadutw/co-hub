@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-07 — Chamados por empresa e unidade
+
+- A API da Central aceita a empresa e a unidade nos pedidos autenticados e usa o cadastro do Hub para validar a abrangência. A fila e o detalhe incluem os nomes gravados no chamado.
+- Os testes de servidor cobrem pedidos de acesso com unidade e empresa inteira, chamados técnicos por empresa, validação de identificadores e leitura pela conta autorizada.
+
 ## 2026-12-07 — Cancelamento de chamados abertos por engano
 
 - A API da Central aceita o cancelamento autorizado, consulta a elegibilidade no banco e oferece o filtro **Cancelado**. O motivo e o ator ficam no histórico do protocolo.

@@ -317,6 +317,41 @@ test("pedidos de acesso do LYVRA e STERYA vinculam o login nativo correto", asyn
   assert.equal(calls.at(-1).body.p_login_alvo, "pessoa@cpe.ceoclub");
 });
 
+test("chamados autenticados com empresa usam os identificadores validados no banco", async () => {
+  const create = "POST rpc/hub_create_company_ticket";
+  const companyId = "dddd0000-0000-4000-8000-000000000004";
+  const branchId = "eeee0000-0000-4000-8000-000000000005";
+  identity({ ...actor, role: "requester" });
+  routes.set(create, ticketId);
+  const request = {
+    action: "create", sistema: "cc-one", categoria: "acesso", companyId, branchId,
+    assunto: "Ativar um acesso", mensagem: "Acesso de uma pessoa", idempotency: ticketId,
+    hub_login_alvo: "Nome@ceoclubhub",
+  };
+  const submit = (overrides = {}) => queue.POST(new NextRequest(central + path, {
+    method: "POST", headers: { cookie, origin: central, "x-central-subject": userId, "content-type": "application/json" },
+    body: JSON.stringify({ ...request, ...overrides }),
+  }));
+
+  assert.equal((await submit({ companyId: "inválida" })).status, 400);
+  assert.equal((await submit({ companyId: null })).status, 400);
+  assert.equal((await submit({ sistema: "mentoria" })).status, 400);
+  assert.equal(calls.filter(call => call.key === create).length, 0);
+
+  assert.equal((await submit({ unidade: "outra" })).status, 200);
+  assert.deepEqual(calls.at(-1).body, {
+    p_actor_id: userId, p_sistema: "cc-one", p_company_id: companyId, p_branch_id: branchId,
+    p_categoria: "acesso", p_assunto: request.assunto, p_mensagem: request.mensagem,
+    p_nome: null, p_email: null, p_rate_bucket: null, p_idempotencia: ticketId, p_login_alvo: "nome@ceoclubhub",
+  });
+  assert.equal((await submit({ branchId: null })).status, 200);
+  assert.equal(calls.at(-1).body.p_branch_id, null);
+
+  assert.equal((await submit({ sistema: "nezva", categoria: "bug" })).status, 200);
+  assert.equal(calls.at(-1).body.p_sistema, "nezva");
+  assert.equal(calls.at(-1).body.p_login_alvo, null);
+});
+
 test("a entrada aceita só o formulário do Hub, com código, fila e chamado válidos", async () => {
   assert.equal(entry.GET, undefined);
   for (const origin of ["", central, hub + ".example.test", hub + ":8080"]) {
@@ -450,13 +485,19 @@ test("o cancelamento exige sessão válida e mantém o motivo definido pela Cent
 
 test("o detalhe usa a elegibilidade do banco e a fila reconhece chamados cancelados", async () => {
   identity({ userId, role: "requester" });
-  routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "triagem" }]);
+  const directoryScope = { hub_company_id: other, hub_branch_id: null, hub_company_name: "Empresa de teste", hub_branch_name: null };
+  routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "triagem", ...directoryScope }]);
   routes.set("GET suporte_ticket_mensagens", []);
   for (const eligible of [true, false]) {
     routes.set(cancellationKey, eligible);
     const response = await queue.GET(get({ ticket: ticketId }, { cookie, "x-central-subject": userId }));
     assert.equal(response.status, 200);
-    assert.equal((await response.json()).canCancel, eligible);
+    const detail = await response.json();
+    assert.equal(detail.canCancel, eligible);
+    for (const [key, value] of Object.entries(directoryScope)) assert.equal(detail.ticket[key], value);
+    const read = calls.findLast(call => call.key === "GET suporte_tickets");
+    assert.equal(read.params.get("or"), `(usuario_id.eq.${userId})`);
+    assert.match(read.params.get("select"), /hub_company_id,hub_branch_id,hub_company_name,hub_branch_name/);
     assert.deepEqual(calls.findLast(call => call.key === cancellationKey).body, {
       p_actor_id: userId, p_ticket_id: ticketId,
     });

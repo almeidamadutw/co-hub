@@ -3,11 +3,11 @@
 ## Abrir a fila pelo CEO Club Hub
 
 1. Entre no Hub e abra a fila de **Chamados**, **Pedidos de acesso** ou **Aprovações**. Para integrantes de suporte e aprovação com a permissão correspondente, o Hub abre a Central na aba escolhida. Um link para um chamado específico mantém o protocolo selecionado.
-2. Nos pedidos de acesso do **CEO Club Hub**, o suporte confere o usuário e a unidade. No detalhe do chamado, em **Próxima ação**, pode selecionar **Aprovar**, **Negar** ou **Encaminhar à Dra. Luciana** enquanto o chamado estiver recebido ou em triagem. Se encaminhar, a Dra. Luciana abre **Aprovações** e decide o chamado atribuído à conta dela.
+2. Nos pedidos de acesso do **CEO Club Hub**, o suporte confere o usuário, a empresa e a unidade ou o escopo da empresa. No detalhe do chamado, em **Próxima ação**, pode selecionar **Aprovar**, **Negar** ou **Encaminhar à Dra. Luciana** enquanto o chamado estiver recebido ou em triagem. Se encaminhar, a Dra. Luciana abre **Aprovações** e decide o chamado atribuído à conta dela.
 3. O suporte pode iniciar a execução do chamado aprovado. Se a sessão da fila expirar, reabra a fila pelo Hub. As ferramentas administrativas seguem seus próprios controles de acesso.
 
 ## Primeiro acesso e autenticação
-Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Novo acesso**. Informe a unidade e o usuário completo, por exemplo `nome@ceoclubhub`. Se o acesso abranger mais de uma unidade, selecione **Hub · todas as unidades**. O suporte e a aprovadora podem conferir o usuário no detalhe do chamado antes de iniciar a execução.
+Para criar um usuário do Hub, selecione **Novo acesso** na Central. Escolha a empresa e uma das unidades cadastradas ou **Todas as unidades da empresa**. Digite o usuário completo, por exemplo `nome@ceoclubhub`, e envie o pedido. Após a aprovação, o suporte configura os aplicativos no cadastro do integrante, conforme suas funções.
 
 1. Em **Acessar plataforma**, informe seu login no formato `nome@ceoclubmentoria` e sua senha. Ajuste **Manter conectado** e selecione **Entrar**. O sistema abre a área do seu perfil.
 2. Para recuperar o acesso, abra **Ativar ou recuperar acesso**, informe o login e selecione **Solicitar código ao suporte**. Pedidos repetidos utilizam o chamado aberto.
@@ -37,7 +37,7 @@ Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Nov
 
 ## Suporte e aprovações
 
-1. Abra **Central de Suporte** no CEO Club Hub. Os atalhos da Mentoria levam à Central. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, selecione o sistema, a unidade e o tipo de pedido nas listas de A a Z. Preencha o chamado e guarde o protocolo. Na aba **Chamados**, acesse suas solicitações com a identidade vinculada ao Hub.
+1. Abra **Central de Suporte** no CEO Club Hub. Os atalhos da Mentoria levam à Central. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, escolha primeiro o tipo de pedido. Pedidos de acesso apontam para o Hub e pedem empresa e unidade. Para os demais assuntos, selecione o sistema relacionado. Preencha o chamado e guarde o protocolo. Na aba **Chamados**, acesse suas solicitações com a identidade vinculada ao Hub.
 2. Entre com a conta de suporte, abra o chamado na fila e verifique a origem, o contexto e a identidade. Para localizar pedidos de senha, código ou ativação, abra **Acessos** e filtre por sistema e unidade. Em **Gerenciar acessos** e **Integrações**, os seletores de sistema e unidade também estão de A a Z.
 3. Selecione **Aprovar** ou **Negar** quando a decisão couber ao suporte. Para decisão da Dra. Luciana, selecione **Encaminhar à Dra. Luciana**. O chamado entra na fila dela. Use **Copiar link de aprovação** se precisar compartilhar o acesso ao chamado.
 4. A Dra. Luciana abre o ticket com o próprio login e registra a decisão. Para negar, ela inclui o motivo. O suporte recebe a decisão na Central. O WhatsApp avisa o suporte quando um novo chamado chega.

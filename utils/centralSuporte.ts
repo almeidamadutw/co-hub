@@ -68,6 +68,10 @@ export type CentralAction = "triage" | "forward" | "approve" | "deny" | "start" 
 export type CentralTicket = Pick<Ticket, "id" | "usuario_id" | "nome_usuario" | "email_usuario" | "categoria" | "prioridade" | "assunto" | "mensagem" | "created_at" | "updated_at" | "responsavel_nome"> & {
   sistema: CentralSystem;
   hub_login_alvo: string | null;
+  hub_company_id?: string | null;
+  hub_branch_id?: string | null;
+  hub_company_name?: string | null;
+  hub_branch_name?: string | null;
   unidade: CentralUnit | null;
   etapa: CentralStage;
   identidade_verificada: boolean;
@@ -80,7 +84,7 @@ export type CentralTicket = Pick<Ticket, "id" | "usuario_id" | "nome_usuario" | 
   tem_comprovante: boolean;
 };
 
-export type CentralTicketSummary = Pick<CentralTicket, "id" | "assunto" | "sistema" | "unidade" | "etapa" | "updated_at">;
+export type CentralTicketSummary = Pick<CentralTicket, "id" | "assunto" | "sistema" | "unidade" | "etapa" | "updated_at" | "hub_company_id" | "hub_branch_id" | "hub_company_name" | "hub_branch_name">;
 
 export type CentralEvent = {
   id: string;
