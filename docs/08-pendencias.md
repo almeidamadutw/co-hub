@@ -46,6 +46,7 @@ O menu compartilhado e o tema navy/prata foram implementados na branch `design/c
 | Nome da Central na aba do navegador | Implementado no título inicial e com o contador de notificações | Conferir após o deploy e revisar o texto do modelo de WhatsApp cadastrado na Meta. |
 | Entrada na fila pelo CEO Club Hub | Implementada para suporte e aprovação, com vínculo ao perfil nativo | Homologar a decisão direta e a decisão encaminhada com duas contas de teste no domínio publicado. |
 | Fila, aba Acessos, decisão e comprovante | Implementados no código em revisão | Homologar as etapas com contas e tickets fictícios. |
+| Cancelamento por abertura errada | API implementada com histórico e filtro de cancelados | Conferir a integração com a versão publicada da Central do Hub após a migração do banco. |
 | Identidade da aprovadora | Vinculação necessária no ambiente | Confirmar a conta da Dra. Luciana e testar o link com sessão expirada. |
 | WhatsApp | Processador e fila implementados | Confirmar remetente, número do suporte, modelo aprovado de novo chamado e agendamento. Homologar com um número de teste. |
 | Links dos sistemas de origem | Dependem da publicação coordenada dos projetos | Validar o destino da Central em cada sistema e preservar os históricos durante a transição. |

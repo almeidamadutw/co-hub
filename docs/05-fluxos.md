@@ -44,6 +44,8 @@ Para criar um usuário do Hub, abra a Central e selecione **CEO Club Hub → Nov
 5. Com o chamado aprovado, selecione **Iniciar execução** e faça a alteração na ferramenta do sistema na Central. Para emitir um código da Mentoria, valide a identidade e abra **Gerenciar acesso deste chamado**. Depois selecione **Registrar execução** e escreva o que foi feito ou anexe um print PNG, JPG ou WebP de até 3 MB. Oculte senhas, códigos e dados de pacientes antes de salvar.
 6. Selecione **Salvar e concluir**. O histórico guarda a decisão e a execução. Use **Abrir print** para consultar a imagem com uma conta autorizada.
 
+Para um pedido aberto por engano, abra o chamado na Central do Hub, selecione **Cancelar por abertura errada** e confirme. O suporte pode cancelar chamados elegíveis na fila. Quem abriu o chamado pode cancelar o próprio pedido enquanto estiver recebido ou em triagem. O protocolo continua disponível com o status **Cancelado** e o histórico registra o motivo.
+
 Ative os avisos do navegador na Central se quiser receber uma notificação do sistema enquanto a aba estiver aberta. A fila e o indicador de avisos ficam disponíveis no próprio painel.
 
 

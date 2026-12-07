@@ -6,7 +6,7 @@ import { obterAcessoChamados } from "@/utils/centralSuporteServer";
 import { ticketCookie } from "@/utils/centralTicketSession";
 import { agendarEnvioWhatsAppSuporte } from "@/utils/centralSupportWhatsApp";
 import { emailDoLogin } from "@/utils/loginCEO";
-import { isAccessCategory, isMentoriaCodeCategory, isTicketId, parseCategory, parseSystem, parseUnit, type CentralAction, type CentralTicket } from "@/utils/centralSuporte";
+import { centralStages, isAccessCategory, isMentoriaCodeCategory, isTicketId, parseCategory, parseSystem, parseUnit, type CentralAction, type CentralTicket } from "@/utils/centralSuporte";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const proofBucket = "central-suporte-comprovantes";
 const storeLimit = 3 * 1024 * 1024;
 const listLimit = 200;
-const actions = new Set<CentralAction>(["triage", "forward", "approve", "deny", "start", "complete", "reply"]);
+const actions = new Set<CentralAction>(["triage", "forward", "approve", "deny", "start", "complete", "reply", "cancel"]);
 const ticketFields = [
   "id", "usuario_id", "nome_usuario", "email_usuario", "categoria", "prioridade",
   "assunto", "mensagem", "created_at", "updated_at", "responsavel_nome",
@@ -42,6 +42,7 @@ function readableMutationError(error: { code?: string; message: string }, operat
   if (error.code === "42501" || error.code === "PT403") return failure("Sua conta não tem permissão para esta ação.", 403);
   if (error.code === "P0002" || error.code === "PT404") return failure("Chamado não encontrado.", 404);
   if (error.code === "22023" || error.code === "23514" || error.code === "PT400") return failure("Confira os campos e tente novamente.", 400);
+  if (operation === "cancel" && error.code === "PT409") return failure("Este chamado não pode ser cancelado na etapa atual ou já tem uma operação em andamento ou registrada. Atualize o chamado e confira o histórico.", 409);
   if (error.code === "40001" || error.code === "23505" || error.code === "PT409") return failure("O chamado mudou de etapa. Atualize a fila e tente novamente.", 409);
   if (error.code === "P0001") return failure("A ação não está disponível para este chamado. Confira a etapa e tente novamente.", 409);
   if (error.code === "54000" || error.code === "PT429") return failure("Limite de pedidos atingido. Aguarde antes de enviar outro.", 429);
@@ -134,13 +135,16 @@ export async function GET(req: NextRequest) {
     const ticket = projectTicket(fields, access.role);
     const canDecideForwarded = access.role === "approver" && ticket.etapa === "aguardando_dra" &&
       encaminhado_para_id === access.userId;
-    const [events, messages] = await Promise.all([
+    const [events, messages, cancellation] = await Promise.all([
       access.role === "requester" ? Promise.resolve({ data: [], error: null }) :
         admin.from("central_suporte_events").select(eventFields).eq("ticket_id", ticketId).order("event_sequence"),
       admin.from("suporte_ticket_mensagens").select(messageFields).eq("ticket_id", ticketId).order("created_at").order("id"),
+      admin.rpc("central_suporte_can_cancel", { p_actor_id: access.userId, p_ticket_id: ticketId }),
     ]);
     if (events.error || messages.error) return failure("Não foi possível carregar o histórico.", 503);
-    return success({ ticket, canDecideForwarded, events: events.data ?? [], messages: messages.data ?? [] });
+    if (cancellation.error) safelyLog("cancel-check", cancellation.error);
+    return success({ ticket, canDecideForwarded, canCancel: cancellation.data === true,
+      events: events.data ?? [], messages: messages.data ?? [] });
   }
 
   const page = Number(params.get("page") ?? "1");
@@ -158,7 +162,7 @@ export async function GET(req: NextRequest) {
   if (unit) query = query.eq("unidade", unit);
   if (category) query = query.eq("categoria", category);
   else if (params.get("aba") === "acessos") query = query.in("categoria", accessCodes);
-  if (stage && ["novo", "triagem", "aguardando_dra", "aprovado", "negado", "em_execucao", "concluido"].includes(stage)) query = query.eq("etapa", stage);
+  if (stage && Object.hasOwn(centralStages, stage)) query = query.eq("etapa", stage);
   if (priority && ["baixa", "media", "alta", "urgente"].includes(priority)) query = query.eq("prioridade", priority);
   if (params.get("identidade") === "verificada") query = query.eq("identidade_verificada", true);
   if (params.get("identidade") === "pendente") query = query.eq("identidade_verificada", false);
@@ -284,6 +288,7 @@ export async function POST(req: NextRequest) {
   const note = stringField(body.text);
   const proof = body.proof;
   if (!isTicketId(ticketId) || !actions.has(action as CentralAction) || note.length > 5000) return failure("Solicitação inválida.", 400);
+  if (action === "cancel" && multipart) return failure("Formato de envio inválido.", 415);
   if (action === "deny" && note.length < 3) return failure("Informe o motivo da negativa.", 400);
   if (action === "reply" && !note) return failure("Escreva uma mensagem.", 400);
   if (action === "forward" && !access.approverConfigured) return failure("O login da aprovadora ainda precisa ser vinculado.", 409);
@@ -307,7 +312,7 @@ export async function POST(req: NextRequest) {
 
   const { data, error } = await admin.rpc("central_suporte_transition", {
     p_actor_id: access.userId, p_ticket_id: ticketId, p_action: action,
-    p_text: note || null, p_proof_path: proofPath,
+    p_text: action === "cancel" ? null : note || null, p_proof_path: proofPath,
   });
   if (error) {
     if (proofPath && error.code) {

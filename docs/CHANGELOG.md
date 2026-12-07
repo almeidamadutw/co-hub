@@ -1,5 +1,10 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-07 — Cancelamento de chamados abertos por engano
+
+- A API da Central aceita o cancelamento autorizado, consulta a elegibilidade no banco e oferece o filtro **Cancelado**. O motivo e o ator ficam no histórico do protocolo.
+- Os testes de servidor cobrem a sessão, o envio da ação, a recusa de execução incompatível e a consulta de chamados cancelados.
+
 ## 2026-12-06 — Entrada na Central com a conta da Mentoria
 
 - A Mentoria verifica a sessão do Supabase e emite um código de uso único vinculado à entrada iniciada no Hub. Solicitantes e aprovadores preservam o acesso do próprio perfil na Central.

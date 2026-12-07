@@ -155,6 +155,7 @@ const exchangeKey = "POST rpc/hub_exchange_central_ticket_entry";
 const resolveKey = "POST rpc/hub_resolve_central_ticket_session";
 const profileKey = "POST rpc/central_suporte_access";
 const transitionKey = "POST rpc/central_suporte_transition";
+const cancellationKey = "POST rpc/central_suporte_can_cancel";
 function identity(resolved = actor, nativeRole = resolved.role) {
   routes.set(resolveKey, resolved);
   routes.set(profileKey, [{ role: nativeRole, approver_configured: true }]);
@@ -416,6 +417,7 @@ test("suporte pode aprovar, negar ou encaminhar usando a mesma transição autor
 test("uma decisão encaminhada fica disponível somente à aprovadora designada", async () => {
   routes.set("GET central_suporte_events", []);
   routes.set("GET suporte_ticket_mensagens", []);
+  routes.set(cancellationKey, false);
   for (const [role, assigned, expected] of [["approver", userId, true], ["approver", other, false], ["support", userId, false]]) {
     identity({ userId, role });
     routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "aguardando_dra", encaminhado_para_id: assigned }]);
@@ -425,4 +427,43 @@ test("uma decisão encaminhada fica disponível somente à aprovadora designada"
     const detail = calls.findLast(c => c.key === "GET suporte_tickets");
     if (role === "approver") assert.equal(detail.params.get("or"), `(encaminhado_para_id.eq.${userId},usuario_id.eq.${userId})`);
   }
+});
+
+test("o cancelamento exige sessão válida e mantém o motivo definido pela Central", async () => {
+  const denied = await queue.POST(mutation("cancel", { origin: hub }));
+  assert.equal(denied.status, 403);
+  assert.equal(calls.length, 0);
+
+  identity({ userId, role: "requester" });
+  routes.set(transitionKey, ticketId);
+  const response = await queue.POST(mutation("cancel"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(calls.at(-1).body, {
+    p_actor_id: userId, p_ticket_id: ticketId, p_action: "cancel", p_text: null, p_proof_path: null,
+  });
+
+  routes.set(transitionKey, Response.json({ code: "PT409", message: "Operação em andamento" }, { status: 409 }));
+  const conflict = await queue.POST(mutation("cancel"));
+  assert.equal(conflict.status, 409);
+  assert.match((await conflict.json()).error, /operação em andamento/);
+});
+
+test("o detalhe usa a elegibilidade do banco e a fila reconhece chamados cancelados", async () => {
+  identity({ userId, role: "requester" });
+  routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "triagem" }]);
+  routes.set("GET suporte_ticket_mensagens", []);
+  for (const eligible of [true, false]) {
+    routes.set(cancellationKey, eligible);
+    const response = await queue.GET(get({ ticket: ticketId }, { cookie, "x-central-subject": userId }));
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).canCancel, eligible);
+    assert.deepEqual(calls.findLast(call => call.key === cancellationKey).body, {
+      p_actor_id: userId, p_ticket_id: ticketId,
+    });
+  }
+
+  routes.set("GET suporte_tickets", [{ id: ticketId, usuario_id: userId, etapa: "cancelado" }]);
+  const response = await queue.GET(get({ etapa: "cancelado" }, { cookie, "x-central-subject": userId }));
+  assert.equal(response.status, 200);
+  assert.equal(calls.findLast(call => call.key === "GET suporte_tickets").params.get("etapa"), "eq.cancelado");
 });
