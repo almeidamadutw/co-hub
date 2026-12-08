@@ -27,6 +27,15 @@ O projeto usa Next.js; configure as variáveis de ambiente necessárias ao Supab
 ## Publicação
 Confirmar build, migrações, variáveis e estado do deploy no provedor real. Não afirmar sucesso de produção por este documento; **a mudança atual é somente documental**.
 
+## Entrada da Mentoria pelo Hub
+
+1. Aplique a migração `20261208140000_mentoria_hub_sessions.sql` antes de publicar as rotas. Confira o banco compartilhado com o Hub e a configuração de identidade OIDC do projeto Vercel.
+2. Confira o início em `/api/hub/entrada` e o retorno em `/api/hub/retorno` no domínio oficial `www.ceoclubmentoria.app.br`.
+3. Teste o atalho com contas vinculadas para os papéis ativos, a abertura da Central pelo suporte, a recusa de um perfil sem permissão e o encerramento da sessão no Hub.
+4. Com os perfis ativos autorizados e o atalho validado, ajuste `private.mentoria_hub_settings.exclusive` para `true`. Confira os redirecionamentos de `/login`, `/esqueci-senha` e `/redefinir-senha`. O valor `false` permite a entrada nativa durante a transição.
+
+Para validar as rotas com dados fictícios, execute `node --test tests/central-ticket-session.test.mjs` em Node 22.15 ou mais recente.
+
 
 ## Revisão visual interna 2026-11-18
 - Arquivos alterados: três sidebars, componente compartilhado, três layouts de perfil e `app/globals.css`.

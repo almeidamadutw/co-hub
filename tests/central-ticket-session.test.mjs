@@ -32,8 +32,14 @@ const queue = await import("../app/api/central-suporte/route.ts");
 const admin = await import("../app/api/central-suporte/administracao/route.ts");
 const integration = await import("../app/api/hub/integrations/route.ts");
 const nativeEntry = await import("../app/api/central-suporte/mentoria-entry/route.ts");
+const appEntry = await import("../app/api/hub/entrada/route.ts");
+const appCallback = await import("../app/api/hub/retorno/route.ts");
+const appSession = await import("../app/api/hub/sessao/route.ts");
+const { proxy } = await import("../proxy.ts");
 const { centralHubHandoff } = await import("../utils/centralHubHandoff.ts");
 const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
+const productionHub = "https://cc-one-hub.vercel.app";
+const productionApp = "https://www.ceoclubmentoria.app.br";
 const central = "https://central.example.test";
 const db = "https://db.example.invalid";
 const path = "/api/central-suporte";
@@ -60,6 +66,7 @@ test("a entrada da Mentoria emite um código ligado à sessão Auth verificada e
   assert.equal((await submit(body, {...headers, origin:"https://elsewhere.example"})).status, 403);
   routes.set("GET /auth/v1/user", { id:userId });
   routes.set("GET profiles", { role:"financeiro", status:"ativo", acesso_suporte:true, excluido_em:null });
+  routes.set("POST rpc/mentoria_hub_session_allowed", true);
   routes.set("POST rpc/hub_issue_mentoria_requester_entry", null);
   const response = await submit(body);
   assert.equal(response.status, 200);
@@ -73,6 +80,77 @@ test("a entrada da Mentoria emite um código ligado à sessão Auth verificada e
     p_native_session:other, p_subject:userId, p_native_expiry:new Date(expiry * 1000).toISOString(),
     p_code_hash:hash(url.hash.slice("#mentoria=".length)), p_state_hash:hash(token),
   });
+});
+
+test("o Hub abre uma sessão nativa vinculada sem mostrar senha ou credenciais no endereço", async () => {
+  const start = appEntry.GET(new NextRequest(productionApp + "/api/hub/entrada"));
+  const authorize = new URL(start.headers.get("location"));
+  const pkce = start.cookies.get("__Host-mentoria-hub-pkce").value;
+  const [state, verifier] = pkce.split(".");
+  assert.equal(start.status, 303);
+  assert.equal(authorize.origin, productionHub);
+  assert.equal(authorize.searchParams.get("app"), "mentoria");
+  assert.equal(authorize.searchParams.get("state"), state);
+  assert.equal(authorize.searchParams.get("challenge"), createHash("sha256").update(verifier).digest("base64url"));
+  assert.match(start.headers.get("set-cookie"), /Secure; HttpOnly; SameSite=lax/i);
+
+  const callback = (returnedState) => new NextRequest(productionApp + "/api/hub/retorno?" + new URLSearchParams({
+    code: local, state: returnedState,
+  }), { headers: { cookie: "__Host-mentoria-hub-pkce=" + pkce } });
+
+  const invalid = await appCallback.GET(callback(token));
+  assert.equal(invalid.headers.get("location"), productionApp + "/entrada-hub?erro=1");
+  assert.equal(calls.length, 0);
+
+  const profile = { id: userId, email: "fixture@example.invalid", role: "mentorado" };
+  const otp = "a".repeat(56);
+  routes.set("POST /api/hub", { token, grant: { app: "mentoria", subject: userId } });
+  routes.set("POST rpc/mentoria_hub_subject", profile);
+  routes.set("POST /auth/v1/admin/generate_link", { ...profile, hashed_token: otp, verification_type: "magiclink" });
+
+  const valid = await appCallback.GET(callback(state));
+  const handoff = valid.cookies.get("__Host-mentoria-hub-entrada").value;
+  assert.equal(valid.headers.get("location"), productionApp + "/entrada-hub");
+  assert.equal(valid.headers.get("Cache-Control"), "private, no-store");
+  assert.deepEqual(calls[0].body, { app: "mentoria", code: local, verifier });
+  assert.equal(calls[0].params.get("action"), "exchange");
+  assert.equal(calls[0].authorization, "Bearer fixture-vercel-oidc");
+  assert.deepEqual(calls[1].body, { p_hub_token_hash: hash(token) });
+  assert.equal(calls[2].body.email, profile.email);
+
+  const post = (origin, value) => appSession.POST(new NextRequest(productionApp + "/api/hub/sessao", {
+    method: "POST",
+    headers: { origin, cookie: "__Host-mentoria-hub-entrada=" + value, "content-type": "application/json" },
+    body: "{}",
+  }));
+  assert.equal((await post("https://elsewhere.example", handoff)).status, 403);
+  assert.equal((await post(productionApp, handoff + "i")).status, 401);
+  assert.equal(calls.length, 3);
+
+  const jwt = "e30." + Buffer.from(JSON.stringify({ sub: userId, session_id: other })).toString("base64url") + ".fixture";
+  routes.set("POST /auth/v1/verify", { access_token: jwt, refresh_token: "fixture-refresh", expires_in: 3600, user: profile });
+  routes.set("POST rpc/mentoria_bind_hub_session", true);
+  const signedIn = await post(productionApp, handoff);
+  assert.equal(signedIn.status, 200);
+  assert.deepEqual(await signedIn.json(), { access_token: jwt, refresh_token: "fixture-refresh" });
+  assert.equal(signedIn.cookies.get("__Host-mentoria-hub-entrada").maxAge, 0);
+  assert.equal(calls.at(-2).body.type, "email");
+  assert.equal(calls.at(-2).body.token_hash, otp);
+  assert.deepEqual(calls.at(-1).body, { p_hub_token_hash: hash(token), p_subject: userId, p_native_session: other });
+
+  routes.set("POST /auth/v1/verify", Response.json({ code: "otp_expired" }, { status: 403 }));
+  assert.equal((await post(productionApp, handoff)).status, 401);
+});
+
+test("os endereços antigos redirecionam ao Hub quando o corte foi ativado", async () => {
+  const request = new NextRequest(productionApp + "/login?retorno=https://elsewhere.example");
+  routes.set("POST rpc/mentoria_hub_only", false);
+  assert.equal((await proxy(request)).headers.get("x-middleware-next"), "1");
+  routes.set("POST rpc/mentoria_hub_only", true);
+  const response = await proxy(request);
+  assert.equal(response.status, 307);
+  assert.equal(response.headers.get("location"), productionHub + "/espaco/");
+  assert.equal((await proxy(new NextRequest(productionApp + "/api/auth/redefinicao-senha", { method: "POST" }))).status, 403);
 });
 
 test("endereços antigos levam todos os perfis à Central do Hub e preservam só o contexto permitido", async () => {
@@ -128,6 +206,7 @@ Object.assign(process.env, {
   NEXT_PUBLIC_SUPABASE_URL: db,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "fixture-public",
   SUPABASE_SECRET_KEY: "fixture-private",
+  VERCEL_OIDC_TOKEN: "fixture-vercel-oidc",
 });
 let routes, calls, unexpected;
 beforeEach((t) => {
@@ -139,12 +218,12 @@ beforeEach((t) => {
     const url = new URL(req.url);
     const resource = url.pathname.replace(/^\/rest\/v1\//, "");
     const key = req.method + " " + resource;
-    if (url.origin !== db || !routes.has(key)) {
+    if (![db, productionHub].includes(url.origin) || !routes.has(key)) {
       unexpected.push([req.method, req.url]);
       return Response.json({ code: "fixture", message: "Unexpected database call" }, { status: 500 });
     }
     const raw = await req.text();
-    calls.push({ key, params: url.searchParams, body: raw ? JSON.parse(raw) : null });
+    calls.push({ key, params: url.searchParams, body: raw ? JSON.parse(raw) : null, authorization: req.headers.get("authorization") });
     const result = routes.get(key);
     return result instanceof Response ? result.clone() : Response.json(result);
   });

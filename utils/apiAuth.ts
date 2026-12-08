@@ -99,6 +99,29 @@ function extrairToken(req: NextRequest) {
   return match?.[1]?.trim() ?? "";
 }
 
+const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
+// Use only with a token already verified or issued by Supabase Auth.
+export function nativeSessionId(token: string, subject: string) {
+  try {
+    const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return claims.sub === subject && typeof claims.session_id === "string" && uuid.test(claims.session_id)
+      ? claims.session_id as string : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function sessaoMentoriaPermitida(admin: ReturnType<typeof criarClienteAdmin>, token: string, subject: string) {
+  const session = nativeSessionId(token, subject);
+  if (!session) return false;
+  const { data, error } = await admin.rpc("mentoria_hub_session_allowed", {
+    p_subject: subject,
+    p_native_session: session,
+  });
+  return !error && data === true;
+}
+
 function normalizarRole(role: unknown): UserRole | null {
   const valor = String(role ?? "").trim().toLowerCase();
 
@@ -146,11 +169,17 @@ export async function verificarAcesso(
 
   const admin = criarClienteAdmin();
 
-  const { data: perfil, error: perfilError } = await admin
-    .from("profiles")
-    .select("role, status, acesso_suporte, excluido_em")
-    .eq("id", userData.user.id)
-    .single();
+  const [sessaoPermitida, { data: perfil, error: perfilError }] = await Promise.all([
+    sessaoMentoriaPermitida(admin, token, userData.user.id),
+    admin.from("profiles")
+      .select("role, status, acesso_suporte, excluido_em")
+      .eq("id", userData.user.id)
+      .single(),
+  ]);
+
+  if (!sessaoPermitida) {
+    return { ok: false, status: 401, mensagem: "A sessão expirou. Entre pelo CEO Club Hub." };
+  }
 
   if (perfilError || !perfil) {
     return {

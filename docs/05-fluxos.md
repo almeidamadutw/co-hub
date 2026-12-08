@@ -9,6 +9,16 @@
 ## Primeiro acesso e autenticação
 Para criar um usuário do Hub, selecione **Novo acesso** na Central. Escolha a empresa e uma das unidades cadastradas ou **Todas as unidades da empresa**. Digite o usuário completo, por exemplo `nome@ceoclubhub`, e envie o pedido. Após a aprovação, o suporte configura os aplicativos no cadastro do integrante, conforme suas funções.
 
+### Entrada pelo Hub
+
+1. Entre na área de trabalho do Hub com a conta vinculada à Mentoria.
+2. Abra **Mentoria**. A plataforma valida a sessão e o vínculo com o perfil existente antes de abrir o painel.
+3. Mentores, mentorados e financeiro seguem para seus painéis. O perfil de suporte segue para a Central do Hub.
+
+Após a ativação da entrada exclusiva, os endereços antigos de login, ativação e recuperação abrem o Hub.
+
+### Entrada nativa durante a transição
+
 1. Em **Acessar plataforma**, informe seu login no formato `nome@ceoclubmentoria` e sua senha. Ajuste **Manter conectado** e selecione **Entrar**. O sistema abre a área do seu perfil.
 2. Para recuperar o acesso, abra **Ativar ou recuperar acesso**, informe o login e selecione **Solicitar código ao suporte**. Pedidos repetidos utilizam o chamado aberto.
 3. O suporte confirma a identidade da pessoa por um canal já conhecido. No Hub, abre o chamado aprovado e em execução em **Gerenciar acessos**, confere a conta ativa e emite o código. Entregue o código diretamente à pessoa.

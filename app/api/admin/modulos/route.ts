@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sessaoMentoriaPermitida } from "@/utils/apiAuth";
 
 type LiberacaoModulo = "manual" | "imediata" | "bloqueada";
 type TipoAula = "obrigatoria" | "complementar";
@@ -88,13 +89,16 @@ async function verificarMentor(req: NextRequest) {
 
   const admin = criarClienteAdmin();
 
-  const { data: perfil, error: perfilError } = await admin
-    .from("profiles")
-    .select("role, status, excluido_em")
-    .eq("id", userData.user.id)
-    .single();
+  const [sessaoPermitida, { data: perfil, error: perfilError }] = await Promise.all([
+    sessaoMentoriaPermitida(admin, token, userData.user.id),
+    admin.from("profiles")
+      .select("role, status, excluido_em")
+      .eq("id", userData.user.id)
+      .single(),
+  ]);
 
   if (
+    !sessaoPermitida ||
     perfilError ||
     perfil?.role !== "mentor" ||
     String(perfil.status ?? "").trim().toLowerCase() !== "ativo" ||

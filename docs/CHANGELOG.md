@@ -1,5 +1,11 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-08 — Entrada da Mentoria pelo CEO Club Hub
+
+- O atalho do Hub abre o painel do perfil nativo vinculado. A sessão Supabase continua usando as permissões já definidas para esse perfil.
+- A Central mantém o caminho de entrada para a operação de suporte. O bloqueio da entrada nativa depende da ativação da configuração de troca.
+- As rotas foram verificadas com dados fictícios, incluindo PKCE, código de uso único, recusa de outra origem e redirecionamento legado. A migração foi testada em PostgreSQL isolado.
+
 ## 2026-12-07 — Chamados por empresa e unidade
 
 - A API da Central aceita a empresa e a unidade nos pedidos autenticados e usa o cadastro do Hub para validar a abrangência. A fila e o detalhe incluem os nomes gravados no chamado.

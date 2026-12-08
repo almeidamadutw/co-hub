@@ -2,6 +2,7 @@
 
 | Tema | Estado da documentação | Ação |
 | --- | --- | --- |
+| Entrada da Mentoria pelo Hub | Rotas e vínculo da sessão nativa implementados e testados com dados fictícios | Validar em produção com perfis ativos vinculados, liberar o atalho e ativar o redirecionamento dos logins antigos. |
 | Biblioteca pelo Hub | Autorização por sessão e escopo implementada, TypeScript verificado | Homologar a abertura, o upload, as ações e a auditoria no ambiente configurado antes de desligar a tela antiga. |
 | Seletores da Central de Suporte | Ordenação de sistema, unidade e tipo de pedido implementada e verificada com dados fictícios, incluindo os seletores administrativos de sistema e unidade | Conferir os filtros da fila e os seletores administrativos ao entrar com o perfil de suporte. |
 | Abertura do painel do mentorado | Leituras independentes iniciadas em paralelo | Medir a abertura no navegador com sessão autenticada e conferir os blocos do painel. |
