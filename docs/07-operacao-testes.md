@@ -38,6 +38,8 @@ Para validar as rotas com dados fictícios, execute `node --test tests/central-t
 
 Na entrada incorporada, publique antes as rotas da Mentoria e depois habilite o painel no Hub. No navegador, valide a abertura dentro da área de trabalho, o retorno ao Hub, a expiração e o perfil de suporte com e sem sessão da Central já disponível. A suíte local verificou a separação dos cookies, o desafio recebido da janela oficial e o consumo do código pela sessão nativa.
 
+Para verificar o tempo de abertura, cronometre do clique no atalho até o painel ficar visível. Repita com uma sessão ativa do Hub e confira a Central ao alternar para um perfil de suporte. A suíte confirma que, após verificar o código, um vínculo recusado encerra a sessão recém-criada e devolve erro.
+
 
 ## Revisão visual interna 2026-11-18
 - Arquivos alterados: três sidebars, componente compartilhado, três layouts de perfil e `app/globals.css`.

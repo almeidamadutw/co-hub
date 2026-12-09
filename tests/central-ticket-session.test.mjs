@@ -135,6 +135,7 @@ test("o Hub abre uma sessão nativa vinculada sem mostrar senha ou credenciais n
   assert.equal(signedIn.status, 200);
   assert.deepEqual(await signedIn.json(), { access_token: jwt, refresh_token: "fixture-refresh" });
   assert.equal(signedIn.cookies.get("__Host-mentoria-hub-entrada").maxAge, 0);
+  assert.deepEqual(calls.slice(3).map(({ key }) => key), ["POST /auth/v1/verify", "POST rpc/mentoria_bind_hub_session"]);
   assert.equal(calls.at(-2).body.type, "email");
   assert.equal(calls.at(-2).body.token_hash, otp);
   assert.deepEqual(calls.at(-1).body, { p_hub_token_hash: hash(token), p_subject: userId, p_native_session: other });
@@ -194,6 +195,14 @@ test("a entrada incorporada isola o PKCE e a transferência de sessão no Hub", 
   assert.equal(signedIn.cookies.get("__Host-mentoria-hub-embed-entrada").maxAge, 0);
   assert.equal(signedIn.cookies.get("__Host-mentoria-hub-embed-entrada").partitioned, true);
   assert.deepEqual(await signedIn.json(), { access_token: jwt, refresh_token: "fixture-refresh" });
+
+  routes.set("POST rpc/mentoria_bind_hub_session", false);
+  routes.set("POST /auth/v1/logout", new Response(null, { status: 204 }));
+  const revoked = await post("__Host-mentoria-hub-embed-entrada");
+  assert.equal(revoked.status, 401);
+  assert.deepEqual(await revoked.json(), { error: "A sessão expirou. Abra a Mentoria novamente pelo CEO Club Hub." });
+  assert.equal(calls.at(-1).key, "POST /auth/v1/logout");
+  assert.equal(revoked.cookies.get("__Host-mentoria-hub-embed-entrada").maxAge, 0);
 });
 
 test("a Central incorpora a identidade nativa somente a pedido da janela oficial do Hub", async t => {

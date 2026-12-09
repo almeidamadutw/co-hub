@@ -54,7 +54,7 @@ export default function AuthSessionSync() {
       }
     }
 
-    void validarSessao();
+    if (pathname !== "/entrada-hub") void validarSessao();
 
     const {
       data: { subscription },

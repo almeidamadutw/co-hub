@@ -1,3 +1,4 @@
+import type { User as AuthUser } from "@supabase/supabase-js";
 import { User, UserRole } from "@/data/users";
 import { supabase } from "@/utils/supabase";
 import {
@@ -85,10 +86,14 @@ export async function sincronizarUsuarioComSessao(): Promise<User | null> {
     return null;
   }
 
+  return sincronizarPerfilDoUsuarioVerificado(authData.user);
+}
+
+export async function sincronizarPerfilDoUsuarioVerificado(authUser: Pick<AuthUser, "id" | "email">): Promise<User | null> {
   const { data: perfil, error: perfilError } = await supabase
     .from("profiles")
     .select("nome, email, role, acesso_suporte, status, excluido_em")
-    .eq("id", authData.user.id)
+    .eq("id", authUser.id)
     .single();
 
   const role = String(perfil?.role ?? "")
@@ -114,9 +119,9 @@ export async function sincronizarUsuarioComSessao(): Promise<User | null> {
   }
 
   const usuario: User = {
-    id: authData.user.id,
-    nome: perfil.nome || authData.user.email || "Usuário",
-    email: perfil.email || authData.user.email || "",
+    id: authUser.id,
+    nome: perfil.nome || authUser.email || "Usuário",
+    email: perfil.email || authUser.email || "",
     role,
     acesso_suporte: Boolean(perfil.acesso_suporte),
   };

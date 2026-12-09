@@ -22,6 +22,7 @@ Exemplos diretamente observados:
 ## Integrações
 
 - Na entrada incorporada, `/api/hub/entrada?embed=1` devolve o desafio PKCE ao Hub. As rotas de retorno e troca usam cookies temporários particionados. A troca mantém a sessão nativa do Supabase vinculada à autorização do Hub.
+- A troca confirma o perfil atual ao vincular a sessão nativa. Na abertura do painel, a Mentoria aproveita o usuário recém-verificado pelo Supabase Auth para consultar seu perfil na aplicação.
 Supabase é a fonte de identidade/persistência. Há caminhos para armazenamento de arquivo, vídeo e exportação de calendário ICS. Verificar em ambiente quais serviços externos estão configurados antes de afirmar que estão ativos.
 
 ## Segurança de dados

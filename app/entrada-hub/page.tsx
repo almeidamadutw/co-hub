@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { centralHubOrigin } from "@/utils/centralHubUrl";
-import { rotaInicialUsuario, sincronizarUsuarioComSessao } from "@/utils/auth";
+import { rotaInicialUsuario, sincronizarPerfilDoUsuarioVerificado } from "@/utils/auth";
 import { openEmbeddedMentoriaSupport } from "@/utils/mentoriaCentralEntry";
 import { supabase } from "@/utils/supabase";
 import styles from "../login/entrada.module.css";
@@ -25,14 +25,14 @@ async function concluirEntrada() {
   if (!response.ok) throw new Error(failed);
   const { access_token, refresh_token } = await response.json();
   if (typeof access_token !== "string" || typeof refresh_token !== "string") throw new Error(failed);
-  const { error } = await supabase.auth.setSession({ access_token, refresh_token });
-  if (error) throw new Error(failed);
-  const usuario = await sincronizarUsuarioComSessao();
+  const { data, error } = await supabase.auth.setSession({ access_token, refresh_token });
+  if (error || !data.user || !data.session) throw new Error(failed);
+  const usuario = await sincronizarPerfilDoUsuarioVerificado(data.user);
   if (!usuario) throw new Error(failed);
   if (usuario.role !== "suporte") return rotaInicialUsuario(usuario);
 
   if (embedded) {
-    await openEmbeddedMentoriaSupport(access_token);
+    await openEmbeddedMentoriaSupport(data.session.access_token);
     return null;
   }
 

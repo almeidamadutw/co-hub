@@ -3,6 +3,7 @@
 ## 2026-12-09 — Mentoria dentro da área de trabalho do Hub
 
 - Os painéis aceitam a entrada incorporada exclusivamente pela origem oficial do Hub. A sessão conserva o papel nativo. O suporte segue para a Central.
+- A abertura reaproveita a identidade verificada e reduz as consultas de autenticação antes do painel. A suíte local cobre o vínculo recusado, incluindo o encerramento da sessão recém-criada.
 
 ## 2026-12-08 — Entrada da Mentoria pelo CEO Club Hub
 
