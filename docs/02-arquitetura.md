@@ -1,5 +1,7 @@
 # Arquitetura técnica
 
+O Hub hospeda os painéis da Mentoria em um quadro isolado no domínio da Mentoria. O quadro inicia o PKCE e envia o desafio ao Hub. O Hub mantém a navegação da plataforma e autoriza a entrada usando sua própria sessão.
+
 ## Tecnologias
 - Next.js 16 App Router, React 19, TypeScript.
 - Supabase: autenticação, PostgreSQL, políticas RLS e armazenamento.

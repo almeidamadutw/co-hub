@@ -1,5 +1,7 @@
 # Funcionalidades por perfil
 
+Pelo atalho **Mentoria**, os perfis de mentor, mentorado e financeiro abrem seus painéis dentro da área de trabalho do Hub. O suporte segue para a Central.
+
 ## Mentor (rotas `app/mentor/`)
 | Tela | Função principal |
 | --- | --- |

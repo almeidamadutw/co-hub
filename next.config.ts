@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
+import { centralHubOrigin } from "./utils/centralHubUrl";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    return ["/api/hub/:path*", "/entrada-hub", "/mentor/:path*", "/mentorado/:path*"].map(source => ({
+      source,
+      headers: [{ key: "Content-Security-Policy", value: `frame-ancestors ${centralHubOrigin}` }],
+    }));
+  },
   async redirects() {
     return [
       { source: "/mentorado/suporte/:path*", destination: "/central-suporte/:path*", permanent: false },

@@ -1,17 +1,17 @@
 import type { NextRequest } from "next/server";
 import { criarClienteAdmin, criarClientePublico, nativeSessionId } from "@/utils/apiAuth";
-import { canonicalMentoria, handoffCookie, mentoriaSubject, readHandoff, sessionJson } from "@/utils/mentoriaHubServer";
-
-const unusable = () => sessionJson({ error: "A sessão expirou. Abra a Mentoria novamente pelo CEO Club Hub." }, 401);
+import { canonicalMentoria, embeddedEntry, embeddedHandoffCookie, handoffCookie, mentoriaSubject, readHandoff, sessionJson } from "@/utils/mentoriaHubServer";
 
 export async function POST(request: NextRequest) {
+  const embedded = embeddedEntry(request);
+  const unusable = () => sessionJson({ error: "A sessão expirou. Abra a Mentoria novamente pelo CEO Club Hub." }, 401, embedded);
   if (!canonicalMentoria(request) || request.headers.get("origin") !== request.nextUrl.origin ||
       request.headers.get("content-type")?.split(";", 1)[0] !== "application/json") {
-    return sessionJson({ error: "Origem inválida." }, 403);
+    return sessionJson({ error: "Origem inválida." }, 403, embedded);
   }
 
   try {
-    const handoff = readHandoff(request.cookies.get(handoffCookie)?.value);
+    const handoff = readHandoff(request.cookies.get(embedded ? embeddedHandoffCookie : handoffCookie)?.value);
     if (!handoff) return unusable();
     const profile = await mentoriaSubject(handoff.hubTokenHash);
     if (!profile) return unusable();
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
       return unusable();
     }
 
-    return sessionJson({ access_token: session.access_token, refresh_token: session.refresh_token }, 200);
+    return sessionJson({ access_token: session.access_token, refresh_token: session.refresh_token }, 200, embedded);
   } catch {
     return unusable();
   }

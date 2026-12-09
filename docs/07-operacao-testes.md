@@ -36,6 +36,8 @@ Confirmar build, migrações, variáveis e estado do deploy no provedor real. N�
 
 Para validar as rotas com dados fictícios, execute `node --test tests/central-ticket-session.test.mjs` em Node 22.15 ou mais recente.
 
+Na entrada incorporada, publique antes as rotas da Mentoria e depois habilite o painel no Hub. No navegador, valide a abertura dentro da área de trabalho, o retorno ao Hub, a expiração e o perfil de suporte com e sem sessão da Central já disponível. A suíte local verificou a separação dos cookies, o desafio recebido da janela oficial e o consumo do código pela sessão nativa.
+
 
 ## Revisão visual interna 2026-11-18
 - Arquivos alterados: três sidebars, componente compartilhado, três layouts de perfil e `app/globals.css`.

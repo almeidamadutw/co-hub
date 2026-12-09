@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/utils/supabase";
 import { centralHubOrigin, centralHubSupportUrl } from "@/utils/centralHubUrl";
+import { createMentoriaCentralReturn } from "@/utils/mentoriaCentralEntry";
 import styles from "../entrada.module.css";
 
 const previewOrigin = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
@@ -28,22 +29,9 @@ export default function EntrarNaCentral() {
         window.location.replace(login.href);
         return;
       }
-      const response = await fetch("/api/central-suporte/mentoria-entry", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
-        body: JSON.stringify({ challenge, hub }),
-        signal: abort.signal,
-      });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || typeof result?.url !== "string") {
-        throw new Error(result?.error || "A entrada da Central não foi confirmada.");
-      }
-      const destination = new URL(result.url);
-      if (destination.origin !== hub || destination.pathname !== "/suporte/" ||
-          !/^#mentoria=[A-Za-z0-9_-]{43}$/.test(destination.hash)) {
-        throw new Error("O endereço de retorno da Central é inválido.");
-      }
+      const { destination } = await createMentoriaCentralReturn(
+        challenge, hub, data.session.access_token, abort.signal,
+      );
       if (!abort.signal.aborted) window.location.replace(destination.href);
     }
     void connect().catch(caught => {

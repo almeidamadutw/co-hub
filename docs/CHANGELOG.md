@@ -1,5 +1,9 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-09 — Mentoria dentro da área de trabalho do Hub
+
+- Os painéis aceitam a entrada incorporada exclusivamente pela origem oficial do Hub. A sessão conserva o papel nativo. O suporte segue para a Central.
+
 ## 2026-12-08 — Entrada da Mentoria pelo CEO Club Hub
 
 - O atalho do Hub abre o painel do perfil nativo vinculado. A sessão Supabase continua usando as permissões já definidas para esse perfil.

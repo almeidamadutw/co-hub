@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/utils/supabase";
+import { centralHubOrigin } from "@/utils/centralHubUrl";
 import {
   limparUsuarioLogado,
   sincronizarUsuarioComSessao,
@@ -35,13 +36,21 @@ export default function AuthSessionSync() {
   useEffect(() => {
     let componenteAtivo = true;
 
+    function sairDaRotaProtegida(type: "ceo-club-hub:workspace" | "ceo-club-hub:unavailable") {
+      if (window.parent !== window) {
+        window.parent.postMessage({ type }, centralHubOrigin);
+      } else {
+        router.replace("/login");
+      }
+    }
+
     async function validarSessao() {
       const usuario = await sincronizarUsuarioComSessao();
 
       if (!componenteAtivo) return;
 
       if (!usuario && rotaProtegida(pathname)) {
-        router.replace("/login");
+        sairDaRotaProtegida("ceo-club-hub:unavailable");
       }
     }
 
@@ -55,7 +64,7 @@ export default function AuthSessionSync() {
       limparUsuarioLogado();
 
       if (rotaProtegida(pathname)) {
-        router.replace("/login");
+        sairDaRotaProtegida(event === "SIGNED_OUT" ? "ceo-club-hub:workspace" : "ceo-club-hub:unavailable");
       }
     });
 

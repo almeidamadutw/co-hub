@@ -20,6 +20,8 @@ Exemplos diretamente observados:
 - `app/api/auth/` para recuperação e redefinição de senha.
 
 ## Integrações
+
+- Na entrada incorporada, `/api/hub/entrada?embed=1` devolve o desafio PKCE ao Hub. As rotas de retorno e troca usam cookies temporários particionados. A troca mantém a sessão nativa do Supabase vinculada à autorização do Hub.
 Supabase é a fonte de identidade/persistência. Há caminhos para armazenamento de arquivo, vídeo e exportação de calendário ICS. Verificar em ambiente quais serviços externos estão configurados antes de afirmar que estão ativos.
 
 ## Segurança de dados

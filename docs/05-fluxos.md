@@ -13,7 +13,7 @@ Para criar um usuário do Hub, selecione **Novo acesso** na Central. Escolha a e
 
 1. Entre na área de trabalho do Hub com a conta vinculada à Mentoria.
 2. Abra **Mentoria**. A plataforma valida a sessão e o vínculo com o perfil existente antes de abrir o painel.
-3. Mentores, mentorados e financeiro seguem para seus painéis. O perfil de suporte segue para a Central do Hub.
+3. Mentores, mentorados e financeiro seguem para seus painéis na mesma área de trabalho. Use o menu do Hub para mudar de sistema. O perfil de suporte segue para a Central do Hub, onde o atalho usa a sessão autorizada.
 
 Após a ativação da entrada exclusiva, os endereços antigos de login, ativação e recuperação abrem o Hub.
 

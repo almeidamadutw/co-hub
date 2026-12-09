@@ -10,6 +10,8 @@ export const mentoriaOrigin = "https://www.ceoclubmentoria.app.br";
 export const hubWorkspace = centralHubOrigin + "/espaco/";
 export const pkceCookie = "__Host-mentoria-hub-pkce";
 export const handoffCookie = "__Host-mentoria-hub-entrada";
+export const embeddedPkceCookie = "__Host-mentoria-hub-embed-pkce";
+export const embeddedHandoffCookie = "__Host-mentoria-hub-embed-entrada";
 export const handoffSeconds = 90;
 export const credentialPattern = /^[A-Za-z0-9_-]{43}$/;
 export const otpPattern = /^[a-f0-9]{56,64}$/i;
@@ -26,7 +28,7 @@ export function hubRedirect(destination: string | URL, status = 303) {
   return response;
 }
 
-export function sessionJson(body: object, status: number) {
+export function sessionJson(body: object, status: number, embedded: boolean) {
   const response = NextResponse.json(body, {
     status,
     headers: {
@@ -35,12 +37,36 @@ export function sessionJson(body: object, status: number) {
       "X-Content-Type-Options": "nosniff",
     },
   });
-  response.cookies.set(handoffCookie, "", { ...cookieOptions, maxAge: 0 });
+  setEntryCookie(response, embedded ? embeddedHandoffCookie : handoffCookie, "", 0, embedded);
   return response;
 }
 
-export function setEntryCookie(response: NextResponse, name: string, value: string, maxAge: number) {
-  response.cookies.set(name, value, { ...cookieOptions, maxAge });
+export function setEntryCookie(response: NextResponse, name: string, value: string, maxAge: number, embedded: boolean) {
+  response.cookies.set(name, value, {
+    ...cookieOptions,
+    sameSite: embedded ? "none" : "lax",
+    partitioned: embedded,
+    maxAge,
+  });
+}
+
+export function embeddedEntry(request: NextRequest) {
+  return request.nextUrl.searchParams.get("embed") === "1";
+}
+
+export function embeddedAuthorization(state: string, challenge: string) {
+  const nonce = randomBytes(16).toString("base64");
+  const message = JSON.stringify({ type: "ceo-club-hub:authorize", state, challenge });
+  const document = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Mentoria CEO Club</title><script nonce="${nonce}">if (window.parent !== window) window.parent.postMessage(${message}, ${JSON.stringify(centralHubOrigin)});</script></html>`;
+  return new NextResponse(document, {
+    headers: {
+      "Cache-Control": "private, no-store",
+      "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; frame-ancestors ${centralHubOrigin}; base-uri 'none'`,
+      "Content-Type": "text/html; charset=utf-8",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 export function canonicalMentoria(request: NextRequest) {
@@ -53,11 +79,12 @@ export function prepareHubLaunch() {
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const target = new URL("/api/hub", centralHubOrigin);
   target.search = new URLSearchParams({ action: "authorize", app: "mentoria", state, challenge }).toString();
-  return { target, cookie: state + "." + verifier };
+  return { target, state, challenge, cookie: state + "." + verifier };
 }
 
-export function readHubLaunch(request: NextRequest) {
-  const [state, verifier, extra] = (request.cookies.get(pkceCookie)?.value ?? "").split(".");
+export function readHubLaunch(request: NextRequest, embedded: boolean) {
+  const name = embedded ? embeddedPkceCookie : pkceCookie;
+  const [state, verifier, extra] = (request.cookies.get(name)?.value ?? "").split(".");
   const search = request.nextUrl.searchParams;
   const code = search.get("code");
   const returnedState = search.get("state");

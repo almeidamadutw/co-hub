@@ -1,22 +1,27 @@
 import type { NextRequest } from "next/server";
 import { criarClienteAdmin } from "@/utils/apiAuth";
 import {
-  appTokenHash, canonicalMentoria, createHandoff, exchangeHubLaunch, handoffCookie, handoffSeconds,
+  appTokenHash, canonicalMentoria, createHandoff, embeddedEntry, embeddedHandoffCookie, embeddedPkceCookie,
+  exchangeHubLaunch, handoffCookie, handoffSeconds,
   hubRedirect, mentoriaOrigin, mentoriaSubject, otpPattern, pkceCookie, readHubLaunch, setEntryCookie,
 } from "@/utils/mentoriaHubServer";
 
 export async function GET(request: NextRequest) {
+  const embedded = embeddedEntry(request);
+  const pkceName = embedded ? embeddedPkceCookie : pkceCookie;
+  const handoffName = embedded ? embeddedHandoffCookie : handoffCookie;
   const landing = new URL("/entrada-hub", mentoriaOrigin);
+  if (embedded) landing.searchParams.set("embed", "1");
   const denied = () => {
     landing.searchParams.set("erro", "1");
     const response = hubRedirect(landing);
-    setEntryCookie(response, pkceCookie, "", 0);
-    setEntryCookie(response, handoffCookie, "", 0);
+    setEntryCookie(response, pkceName, "", 0, embedded);
+    setEntryCookie(response, handoffName, "", 0, embedded);
     return response;
   };
 
   if (!canonicalMentoria(request)) return denied();
-  const proof = readHubLaunch(request);
+  const proof = readHubLaunch(request, embedded);
   if (!proof) return denied();
 
   try {
@@ -34,8 +39,8 @@ export async function GET(request: NextRequest) {
     if (error || data.user?.id !== profile.id || !otp || !otpPattern.test(otp)) return denied();
 
     const response = hubRedirect(landing);
-    setEntryCookie(response, pkceCookie, "", 0);
-    setEntryCookie(response, handoffCookie, createHandoff(launch.token, otp), handoffSeconds);
+    setEntryCookie(response, pkceName, "", 0, embedded);
+    setEntryCookie(response, handoffName, createHandoff(launch.token, otp), handoffSeconds, embedded);
     return response;
   } catch {
     return denied();

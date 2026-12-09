@@ -1,6 +1,8 @@
 # Regras de negócio e permissões
 
 ## Identidade e perfis
+
+Os painéis e a entrada incorporada permitem enquadramento somente pela origem oficial do Hub. O navegador separa os cookies temporários da entrada incorporada dos da janela independente. A sessão nativa continua sujeita às permissões do perfil e à vigência do vínculo.
 Perfis identificados: `mentor`, `mentorado`, `financeiro`, `suporte`. A gestão de usuários distingue estados como ativo, pendente, inativo, bloqueado, cancelado e suspenso. Acesso depende de estado e permissão, não apenas do nome da rota.
 
 ## Ensino

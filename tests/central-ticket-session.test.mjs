@@ -35,6 +35,7 @@ const nativeEntry = await import("../app/api/central-suporte/mentoria-entry/rout
 const appEntry = await import("../app/api/hub/entrada/route.ts");
 const appCallback = await import("../app/api/hub/retorno/route.ts");
 const appSession = await import("../app/api/hub/sessao/route.ts");
+const { openEmbeddedMentoriaSupport } = await import("../utils/mentoriaCentralEntry.ts");
 const { proxy } = await import("../proxy.ts");
 const { centralHubHandoff } = await import("../utils/centralHubHandoff.ts");
 const hub = "https://cc-one-hub-git-work-ceo-hub-access-20261203-cczone.vercel.app";
@@ -140,6 +141,88 @@ test("o Hub abre uma sessão nativa vinculada sem mostrar senha ou credenciais n
 
   routes.set("POST /auth/v1/verify", Response.json({ code: "otp_expired" }, { status: 403 }));
   assert.equal((await post(productionApp, handoff)).status, 401);
+});
+
+test("a entrada incorporada isola o PKCE e a transferência de sessão no Hub", async () => {
+  const start = appEntry.GET(new NextRequest(productionApp + "/api/hub/entrada?embed=1"));
+  const pkce = start.cookies.get("__Host-mentoria-hub-embed-pkce").value;
+  const [state, verifier] = pkce.split(".");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const bootstrap = await start.text();
+  const nonce = /nonce="([^"]+)"/.exec(bootstrap)?.[1];
+  assert.equal(start.status, 200);
+  assert.equal(start.cookies.get("__Host-mentoria-hub-pkce"), undefined);
+  assert.match(start.headers.get("set-cookie"), /Secure; HttpOnly; SameSite=none; Partitioned/i);
+  assert.ok(nonce && start.headers.get("content-security-policy").includes(`'nonce-${nonce}'`));
+  assert.ok(start.headers.get("content-security-policy").includes("frame-ancestors " + productionHub));
+  assert.ok(bootstrap.includes(JSON.stringify({ type: "ceo-club-hub:authorize", state, challenge })));
+  assert.ok(bootstrap.includes(JSON.stringify(productionHub)));
+  assert.ok(!bootstrap.includes(verifier));
+
+  const callbackUrl = productionApp + "/api/hub/retorno?" + new URLSearchParams({ code: local, state, embed: "1" });
+  const callback = name => appCallback.GET(new NextRequest(callbackUrl, {
+    headers: { cookie: name + "=" + pkce },
+  }));
+  const invalid = await callback("__Host-mentoria-hub-pkce");
+  assert.equal(invalid.headers.get("location"), productionApp + "/entrada-hub?embed=1&erro=1");
+  assert.equal(calls.length, 0);
+
+  const profile = { id: userId, email: "fixture@example.invalid", role: "mentorado" };
+  routes.set("POST /api/hub", { token, grant: { app: "mentoria", subject: userId } });
+  routes.set("POST rpc/mentoria_hub_subject", profile);
+  routes.set("POST /auth/v1/admin/generate_link", { ...profile, hashed_token: "a".repeat(56), verification_type: "magiclink" });
+  const valid = await callback("__Host-mentoria-hub-embed-pkce");
+  assert.equal(valid.headers.get("location"), productionApp + "/entrada-hub?embed=1");
+  assert.equal(valid.cookies.get("__Host-mentoria-hub-embed-pkce").maxAge, 0);
+  const handoff = valid.cookies.get("__Host-mentoria-hub-embed-entrada");
+  assert.equal(handoff.partitioned, true);
+  assert.equal(handoff.sameSite, "none");
+
+  const post = (name, origin = productionApp) => appSession.POST(new NextRequest(productionApp + "/api/hub/sessao?embed=1", {
+    method: "POST",
+    headers: { origin, cookie: name + "=" + handoff.value, "content-type": "application/json" },
+    body: "{}",
+  }));
+  assert.equal((await post("__Host-mentoria-hub-entrada")).status, 401);
+  assert.equal((await post("__Host-mentoria-hub-embed-entrada", "https://elsewhere.example")).status, 403);
+
+  const jwt = "e30." + Buffer.from(JSON.stringify({ sub: userId, session_id: other })).toString("base64url") + ".fixture";
+  routes.set("POST /auth/v1/verify", { access_token: jwt, refresh_token: "fixture-refresh", expires_in: 3600, user: profile });
+  routes.set("POST rpc/mentoria_bind_hub_session", true);
+  const signedIn = await post("__Host-mentoria-hub-embed-entrada");
+  assert.equal(signedIn.status, 200);
+  assert.equal(signedIn.cookies.get("__Host-mentoria-hub-embed-entrada").maxAge, 0);
+  assert.equal(signedIn.cookies.get("__Host-mentoria-hub-embed-entrada").partitioned, true);
+  assert.deepEqual(await signedIn.json(), { access_token: jwt, refresh_token: "fixture-refresh" });
+});
+
+test("a Central incorpora a identidade nativa somente a pedido da janela oficial do Hub", async t => {
+  const messages = [];
+  const frame = new EventTarget();
+  const parent = { postMessage: (...message) => messages.push(message) };
+  frame.parent = parent;
+  globalThis.window = frame;
+  t.after(() => { delete globalThis.window; });
+  const fetchCentral = t.mock.method(globalThis, "fetch", async (_path, init) => {
+    assert.equal(init.headers.Authorization, "Bearer native-fixture");
+    assert.deepEqual(JSON.parse(init.body), { challenge: "a".repeat(64), hub: productionHub });
+    return Response.json({ url: productionHub + "/suporte/#mentoria=" + local });
+  });
+  const operation = openEmbeddedMentoriaSupport("native-fixture");
+  const challenge = (origin, source) => frame.dispatchEvent(Object.assign(new Event("message"), {
+    origin, source, data: { type: "ceo-club-hub:mentoria-support-challenge", challenge: "a".repeat(64) },
+  }));
+  challenge("https://elsewhere.example", parent);
+  challenge(productionHub, {});
+  assert.equal(fetchCentral.mock.callCount(), 0);
+  challenge(productionHub, parent);
+  challenge(productionHub, parent);
+  await operation;
+  assert.equal(fetchCentral.mock.callCount(), 1);
+  assert.deepEqual(messages, [
+    [{ type: "ceo-club-hub:mentoria-support" }, productionHub],
+    [{ type: "ceo-club-hub:mentoria-support-code", code: local }, productionHub],
+  ]);
 });
 
 test("os endereços antigos redirecionam ao Hub quando o corte foi ativado", async () => {

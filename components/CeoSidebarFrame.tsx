@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { centralHubOrigin, centralHubSupportUrl, mentoriaSupportUrl } from "@/utils/centralHubUrl";
 
 export type CeoNavigationItem = {
   label: string;
@@ -86,8 +87,18 @@ export default function CeoSidebarFrame({
   const [open, setOpen] = useState(false);
   const initials = nome.trim().split(/\s+/).slice(0, 2).map((piece) => piece.charAt(0)).join("").toUpperCase() || "CC";
 
+  useEffect(() => {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: "ceo-club-hub:ready" }, centralHubOrigin);
+    }
+  }, []);
+
   function navigate(href: string) {
     setOpen(false);
+    if (window.parent !== window && (href === centralHubSupportUrl || href === mentoriaSupportUrl)) {
+      window.parent.postMessage({ type: "ceo-club-hub:tickets" }, centralHubOrigin);
+      return;
+    }
     if (href.startsWith("https://")) window.location.assign(href);
     else onNavigate(href);
   }
