@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useStandalone } from "./StandaloneOnly";
 import { centralHubOrigin, centralHubSupportUrl, mentoriaSupportUrl } from "@/utils/centralHubUrl";
 
 export type CeoNavigationItem = {
@@ -85,6 +86,9 @@ export default function CeoSidebarFrame({
   onLogout,
 }: CeoSidebarFrameProps) {
   const [open, setOpen] = useState(false);
+  const standalone = useStandalone();
+  const visibleItems = standalone ? items : items.filter(({ href }) =>
+    href !== centralHubSupportUrl && href !== mentoriaSupportUrl);
   const initials = nome.trim().split(/\s+/).slice(0, 2).map((piece) => piece.charAt(0)).join("").toUpperCase() || "CC";
 
   useEffect(() => {
@@ -95,10 +99,6 @@ export default function CeoSidebarFrame({
 
   function navigate(href: string) {
     setOpen(false);
-    if (window.parent !== window && (href === centralHubSupportUrl || href === mentoriaSupportUrl)) {
-      window.parent.postMessage({ type: "ceo-club-hub:tickets" }, centralHubOrigin);
-      return;
-    }
     if (href.startsWith("https://")) window.location.assign(href);
     else onNavigate(href);
   }
@@ -118,7 +118,7 @@ export default function CeoSidebarFrame({
         <div className="ceo-sidebar-section-heading"><span>SEU ESPAÇO</span><span className="ceo-sidebar-section-rule" /></div>
 
         <nav aria-label="Navegação principal" className="ceo-sidebar-nav no-scrollbar">
-          {items.map((item) => {
+          {visibleItems.map((item) => {
             const active = isActive(item.href);
             return (
               <button
@@ -145,12 +145,12 @@ export default function CeoSidebarFrame({
               <small title={description}>{description}</small>
             </div>
           </div>
-          <button type="button" onClick={() => void onLogout()} className="ceo-sidebar-logout">
+          {standalone && <button type="button" onClick={() => void onLogout()} className="ceo-sidebar-logout">
             <span>Sair da plataforma</span>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10 17l5-5-5-5 M15 12H3 M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
             </svg>
-          </button>
+          </button>}
         </div>
       </>
     );

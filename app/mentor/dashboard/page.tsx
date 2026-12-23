@@ -1,5 +1,7 @@
 "use client";
 
+import { StandaloneOnly } from "@/components/StandaloneOnly";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageLoading from "@/components/PageLoading";
@@ -580,13 +582,15 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void sair()}
-            className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
-          >
-            Sair
-          </button>
+          <StandaloneOnly>
+            <button
+              type="button"
+              onClick={() => void sair()}
+              className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+            >
+              Sair
+            </button>
+          </StandaloneOnly>
         </header>
 
         <div className="relative min-w-0 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5 lg:px-6 lg:py-5">

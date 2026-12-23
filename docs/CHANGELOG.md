@@ -1,5 +1,11 @@
 # Histórico da documentação | CEO Club plataforma
 
+## 2026-12-23 — Menu e cabeçalhos da Mentoria no Hub
+
+A Central de Suporte e a saída ficam na barra do Hub quando a Mentoria abre dentro dele. Em janela própria, os controles locais continuam disponíveis.
+
+A compilação, o TypeScript, o ESLint dos arquivos alterados e os 25 testes passaram. No Chromium, o menu foi testado com dados fictícios em 390 e 1366 px, nos dois modos. A conferência com uma conta real continua pendente.
+
 ## 2026-12-09 — Mentoria dentro da área de trabalho do Hub
 
 - Os painéis aceitam a entrada incorporada exclusivamente pela origem oficial do Hub. A sessão conserva o papel nativo. O suporte segue para a Central.

@@ -47,7 +47,7 @@ Após a ativação da entrada exclusiva, os endereços antigos de login, ativaç
 
 ## Suporte e aprovações
 
-1. Abra **Central de Suporte** no CEO Club Hub. Os atalhos da Mentoria levam à Central. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, escolha primeiro o tipo de pedido. Pedidos de acesso apontam para o Hub e pedem empresa e unidade. Para os demais assuntos, selecione o sistema relacionado. Preencha o chamado e guarde o protocolo. Na aba **Chamados**, acesse suas solicitações com a identidade vinculada ao Hub.
+1. Abra **Central de Suporte** no CEO Club Hub. Dentro da área de trabalho, use a barra lateral do Hub. Em janela independente, os atalhos da Mentoria levam à Central. A aba do navegador mostra **Central de Suporte | CEO Club Hub**. No formulário, escolha primeiro o tipo de pedido. Pedidos de acesso apontam para o Hub e pedem empresa e unidade. Para os demais assuntos, selecione o sistema relacionado. Preencha o chamado e guarde o protocolo. Na aba **Chamados**, acesse suas solicitações com a identidade vinculada ao Hub.
 2. Entre com a conta de suporte, abra o chamado na fila e verifique a origem, o contexto e a identidade. Para localizar pedidos de senha, código ou ativação, abra **Acessos** e filtre por sistema e unidade. Em **Gerenciar acessos** e **Integrações**, os seletores de sistema e unidade também estão de A a Z.
 3. Selecione **Aprovar** ou **Negar** quando a decisão couber ao suporte. Para decisão da Dra. Luciana, selecione **Encaminhar à Dra. Luciana**. O chamado entra na fila dela. Use **Copiar link de aprovação** se precisar compartilhar o acesso ao chamado.
 4. A Dra. Luciana abre o ticket com o próprio login e registra a decisão. Para negar, ela inclui o motivo. O suporte recebe a decisão na Central. O WhatsApp avisa o suporte quando um novo chamado chega.
@@ -62,7 +62,7 @@ Ative os avisos do navegador na Central se quiser receber uma notificação do s
 ## Navegação nos painéis
 1. Após entrar, use o menu lateral à esquerda para abrir uma área da plataforma. A seção selecionada fica destacada com uma faixa prateada.
 2. Em telas pequenas, selecione **Menu** no canto inferior direito; escolha a seção desejada ou feche com **×**.
-3. Confira seu nome e perfil no rodapé do menu. Para encerrar, selecione **Sair da plataforma**.
+3. Confira seu nome e perfil no rodapé do menu. Para encerrar, use **Sair do Hub** na barra lateral do Hub. Em janela independente, use **Sair da plataforma**.
 4. As opções variam conforme o perfil: mentora, mentorado, financeiro ou suporte. A interface não cria permissões adicionais.
 
 

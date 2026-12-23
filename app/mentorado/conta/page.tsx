@@ -1,5 +1,7 @@
 "use client";
 
+import { StandaloneOnly } from "@/components/StandaloneOnly";
+
 import { mentoriaSupportUrl } from "@/utils/centralHubUrl";
 
 import { loginVisivel } from "@/utils/loginCEO";
@@ -280,21 +282,23 @@ export default function ContaMentoradoPage() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => window.location.assign(mentoriaSupportUrl)}
-              className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-sm"
-            >
-              Suporte
-            </button>
+          <StandaloneOnly>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <button
+                onClick={() => window.location.assign(mentoriaSupportUrl)}
+                className="rounded-xl bg-white px-4 py-2.5 text-xs font-black text-[#08163F] shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:text-sm"
+              >
+                Suporte
+              </button>
 
-            <button
-              onClick={sair}
-              className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
-            >
-              Sair
-            </button>
-          </div>
+              <button
+                onClick={sair}
+                className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+              >
+                Sair
+              </button>
+            </div>
+          </StandaloneOnly>
         </header>
 
         <div className="relative min-w-0 overflow-y-auto overflow-x-hidden px-4 py-4 sm:px-5 lg:px-6 lg:py-5">

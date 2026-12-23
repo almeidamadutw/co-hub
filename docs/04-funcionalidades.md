@@ -16,7 +16,7 @@ Pelo atalho **Mentoria**, os perfis de mentor, mentorado e financeiro abrem seus
 | `conta` | dados do perfil |
 
 ## Mentorado (rotas `app/mentorado/`)
-Dashboard, Agenda, Módulos, Praticar, Progresso, Biblioteca, Financeiro e Conta. O atalho de suporte abre o CEO Club Hub. O conteúdo apresentado deve respeitar liberação e vínculo do usuário.
+Dashboard, Agenda, Módulos, Praticar, Progresso, Biblioteca, Financeiro e Conta. A Central de Suporte fica na barra lateral do Hub. O conteúdo apresentado deve respeitar liberação e vínculo do usuário.
 
 ## Suporte no CEO Club Hub
 
@@ -41,7 +41,7 @@ A tela de acesso reúne a marca do CEO Club, a coroa prateada e o formulário de
 - Menu lateral compartilhado em `components/CeoSidebarFrame.tsx` para mentor, mentorado, financeiro e suporte, com a mesma linguagem azul-marinho/prata do login, ícones leves e indicação da rota ativa.
 - A coroa vetorial sem fundo substitui a antiga imagem JPEG na navegação. **É um símbolo provisório**, que poderá ser substituído pela logo oficial prateada transparente quando o arquivo for fornecido.
 - No desktop, a barra lateral é fixa com navegação rolável; no celular, o botão **Menu** abre um painel com fechamento explícito e camada escurecida.
-- O rodapé identifica a conta e oferece **Sair da plataforma**. O acesso de suporte da mentora abre o Hub.
+- O rodapé exibe o nome e o perfil. Dentro do Hub, a lateral do Hub reúne a troca de sistemas, a Central de Suporte e a saída. Em janela independente, a Mentoria conserva seus atalhos de suporte e **Sair da plataforma**.
 - Os layouts de `/mentor` e `/mentorado` ativam as novas superfícies, fundos e cabeçalhos usando a classe `ceo-workspace`. `/login` continua independente. Não há alteração de autorização, APIs ou tabelas.
 
 
