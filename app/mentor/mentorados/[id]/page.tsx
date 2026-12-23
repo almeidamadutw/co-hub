@@ -1,5 +1,7 @@
 "use client";
 
+import { StandaloneOnly } from "@/components/StandaloneOnly";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -457,13 +459,15 @@ export default function MentorMentoradoPerfilPage() {
             >
               {atualizando ? "Atualizando..." : "Atualizar"}
             </button>
-            <button
-              type="button"
-              onClick={() => void sair()}
-              className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
-            >
-              Sair
-            </button>
+            <StandaloneOnly>
+              <button
+                type="button"
+                onClick={() => void sair()}
+                className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+              >
+                Sair
+              </button>
+            </StandaloneOnly>
           </div>
         </header>
 

@@ -2,6 +2,7 @@
 
 | Tema | Estado da documentação | Ação |
 | --- | --- | --- |
+| Menu da Mentoria no Hub | Identificação preservada e controles repetidos removidos do menu e das páginas incorporadas | Conferir a navegação com sessão real após a publicação. |
 | Entrada da Mentoria pelo Hub | Rotas e vínculo da sessão nativa implementados e testados com dados fictícios | Validar em produção com perfis ativos vinculados, liberar o atalho e ativar o redirecionamento dos logins antigos. |
 | Painel da Mentoria dentro do Hub | Entrada incorporada e transferência para a Central implementadas e testadas com dados fictícios | Homologar no navegador em ambiente publicado, incluindo tela pequena e reprodução de aulas. |
 | Tempo de autenticação na Mentoria | Consulta repetida ao perfil removida durante o vínculo e identidade verificada reaproveitada na abertura | Medir em produção com perfil de painel e de suporte. |

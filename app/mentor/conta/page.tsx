@@ -1,5 +1,7 @@
 "use client";
 
+import { StandaloneOnly } from "@/components/StandaloneOnly";
+
 import { loginVisivel } from "@/utils/loginCEO";
 
 import { useEffect, useRef, useState } from "react";
@@ -312,12 +314,14 @@ export default function ContaPage() {
             </div>
           </div>
 
-          <button
-            onClick={sair}
-            className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
-          >
-            Sair
-          </button>
+          <StandaloneOnly>
+            <button
+              onClick={sair}
+              className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-bold text-white shadow-lg transition hover:brightness-110 sm:text-sm"
+            >
+              Sair
+            </button>
+          </StandaloneOnly>
         </header>
 
         <section className="mx-auto w-full max-w-[1280px] px-4 py-4 sm:px-5 lg:px-6 lg:py-5">

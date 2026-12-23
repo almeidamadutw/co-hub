@@ -1,5 +1,7 @@
 "use client";
 
+import { StandaloneOnly } from "@/components/StandaloneOnly";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import MentoradoLoading from "@/components/MentoradoLoading";
@@ -212,7 +214,9 @@ export default function MentoradoBibliotecaPage() {
           </div>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => router.push("/mentorado/dashboard")} className="rounded-xl bg-white px-4 py-2.5 text-xs font-black shadow-sm sm:text-sm">Dashboard</button>
-            <button type="button" onClick={sair} className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-black text-white shadow-lg sm:text-sm">Sair</button>
+            <StandaloneOnly>
+              <button type="button" onClick={sair} className="rounded-xl bg-[#08163F] px-4 py-2.5 text-xs font-black text-white shadow-lg sm:text-sm">Sair</button>
+            </StandaloneOnly>
           </div>
         </header>
 

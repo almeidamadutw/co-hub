@@ -1,5 +1,12 @@
 # Operação, testes e deploy
 
+## Menu da Mentoria
+
+1. Execute `node --test tests/hub-navigation.test.mjs` para verificar a primeira renderização, o painel incorporado e a janela independente.
+2. Abra a Mentoria no Hub com um perfil autorizado. Confira o menu em tela grande e pelo botão **Menu** em tela pequena. Verifique nome, perfil e navegação entre as páginas liberadas.
+3. Confirme que os botões gerais de suporte e saída ficam somente na barra do Hub. As ações específicas de cada tela continuam disponíveis.
+4. Em janela independente, quando habilitada, confira os atalhos locais de suporte e saída.
+
 ## Execução local
 ```bash
 npm install
